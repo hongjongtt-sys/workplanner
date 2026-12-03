@@ -2850,6 +2850,8 @@ function taskRange(t){
 function taskCoversDate(t, dateStr){
   const [s,e]=taskRange(t);
   if(!s || dateStr<s || dateStr>e) return false;
+  // 기간 중간에 완료한 할 일은 완료한 날까지만 표시 (시작 전에 끝냈으면 시작일에만)
+  if(!isEvent(t) && t.status==='done' && t.doneAt && dateStr>(t.doneAt>s?t.doneAt:s)) return false;
   if(s===e) return true;                       // 하루짜리는 항상 표시
   const span=t.span||'all';
   if(span==='all') return true;
