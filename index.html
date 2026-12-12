@@ -1554,10 +1554,6 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="page-header">
         <div class="page-title">연간</div>
         <div class="cal-nav">
-          <button class="mode-btn on">연간</button>
-          <button class="mode-btn" onclick="yrGoMonth()">월간</button>
-          <button class="mode-btn" onclick="yrGoWeek()">주간</button>
-          <span class="mode-sep"></span>
           <button onclick="shiftYear(-1)" title="이전 해">‹</button>
           <span class="cal-month-label" id="yrLabel"></span>
           <button onclick="shiftYear(1)" title="다음 해">›</button>
@@ -1577,7 +1573,6 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="page-header">
         <div class="page-title">월간</div>
         <div class="cal-nav">
-          <button class="mode-btn" onclick="goYearFromCal()">연간</button>
           <button class="mode-btn on" onclick="setCalMode('month')">월간</button>
           <button class="mode-btn" onclick="setCalMode('week')">주간</button>
           <span class="mode-sep"></span>
@@ -1610,7 +1605,6 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="page-header">
         <div class="page-title">주간</div>
         <div class="cal-nav">
-          <button class="mode-btn" onclick="goYearFromCal()">연간</button>
           <button class="mode-btn" onclick="setCalMode('month')">월간</button>
           <button class="mode-btn on" onclick="setCalMode('week')">주간</button>
           <span class="mode-sep"></span>
