@@ -1405,6 +1405,38 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .crop-info b{font-weight:600;color:var(--text-muted);white-space:nowrap}
 .crop-btns{display:flex;gap:8px;flex-wrap:wrap}
 .crop-btns .btn-primary{flex:1;min-width:110px}
+.yr-day,.yr-tbl{position:sticky;top:12px;margin-bottom:0;padding:12px 14px}
+.ydp-nav{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted)}
+.ydp-nav button{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:7px;width:28px;height:26px;cursor:pointer;font-size:13px}
+.ydp-nav button:hover{color:var(--accent);border-color:var(--accent)}
+.ydp-main{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;margin:6px 0 2px}
+.ydp-side{white-space:nowrap;font-size:12px;font-weight:700;color:var(--text-muted);line-height:1.5;text-align:center}
+.ydp-side b{display:block;font-family:'Instrument Serif',serif;font-size:22px;font-weight:400;color:var(--text)}
+.ydp-num{font-family:'Instrument Serif',serif;font-size:118px;line-height:.85;text-align:center;font-weight:400;
+  background:linear-gradient(160deg,#c4b5fd,#6f9dff 55%,#48d9a4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ydp-num.red{background:linear-gradient(160deg,#ffb4b4,#ff6b81);-webkit-background-clip:text;background-clip:text}
+.ydp-count{text-align:center;font-size:11px;color:var(--text-dim);margin-bottom:8px}
+.ydp-scene{position:relative;height:96px;border-radius:10px;overflow:hidden;margin-top:6px}
+.ydp-scene .em{position:absolute;line-height:1}
+.ydp-scene .cap{position:absolute;left:8px;bottom:6px;right:8px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.ydp-term{font-size:11.5px;color:var(--text-muted);line-height:1.55;margin-top:6px}
+.ydp-term b{color:var(--text)}
+.ydp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
+.ydp-box{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);line-height:1.45}
+.ydp-box b{display:block;font-size:13px;color:var(--text)}
+.ydp-box .ani{font-size:26px}
+.yt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.yt-head b{font-family:'Instrument Serif',serif;font-size:22px;font-weight:400}
+.yt-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.yt-table th{background:rgba(255,255,255,.08);color:var(--text-muted);font-size:11px;font-weight:700;padding:5px 6px;text-align:left}
+.yt-table th:first-child,.yt-table td:first-child{width:30px;text-align:center;color:var(--text-dim);font-size:11px}
+.yt-table td{border-bottom:1px solid var(--border);padding:0 6px;height:29px}
+.yt-table td .wk-task{padding:0}
+.yt-in{width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;outline:none;padding:4px 0}
+.yt-in::placeholder{color:var(--text-dim)}
+.yt-in:focus{box-shadow:inset 0 -2px 0 var(--accent)}
+.yt-hol td{color:var(--high);font-weight:600}
+.yt-hol.evt td{color:#f5b84b}
 /* ── 주간(위클리) ── 일간의 조회·종례·자유 기록·할 일을 한 주로 모아 봄. 데이터는 일간과 같음 */
 .cal-nav .mode-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .cal-nav .mode-sep{width:1px;height:18px;background:var(--border2);margin:0 4px}
@@ -1450,9 +1482,9 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 }
 
 /* ── 연간 ── 12달을 한 화면에, 고른 날 일정은 오른쪽 */
-.yr-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
-.yr-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.yr-month{margin-bottom:0;padding:9px 10px 8px}
+.yr-wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:12px;align-items:start}
+.yr-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.yr-month{margin-bottom:0;padding:8px 8px 7px}
 .yr-mhead{display:flex;align-items:baseline;justify-content:space-between;cursor:pointer;margin-bottom:5px}
 .yr-mhead b{font-family:'Instrument Serif',serif;font-size:21px;font-weight:400}
 .yr-mhead span{font-size:10.5px;color:var(--text-dim)}
@@ -1471,7 +1503,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .yr-dots i{width:4px;height:4px;border-radius:50%;display:block}
 .yr-dots .e{background:#a78bfa} .yr-dots .t{background:#6f9dff}
 .yr-d.today .yr-dots i{background:#fff}
-.yr-list{min-height:66px;margin-top:6px;border-top:1px solid var(--border);padding-top:5px;font-size:10.5px;line-height:1.55;color:var(--text-muted);min-height:16px}
+.yr-list{min-height:50px;margin-top:6px;border-top:1px solid var(--border);padding-top:5px;font-size:10.5px;line-height:1.55;color:var(--text-muted);min-height:16px}
 .yr-list div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .yr-list div:hover{color:var(--accent)}
 .yr-list .h{color:var(--high)} .yr-list .v{color:#f5b84b} .yr-list .e{color:#c4b5fd}
@@ -1485,9 +1517,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .yr-sec .empty{font-size:12px;color:var(--text-dim)}
 .yr-jl{font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:7.8em;overflow:hidden}
 .yr-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-@media (max-width:1280px){ .yr-months{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-width:1100px){ .yr-wrap{grid-template-columns:1fr} .yr-panel{position:static;order:-1} .yr-months{grid-template-columns:repeat(4,minmax(0,1fr))} }
-@media (max-width:900px){ .yr-months{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1100px){ .yr-wrap{grid-template-columns:1fr 1fr} .yr-months{grid-column:1/-1;order:3} .yr-day,.yr-tbl{position:static} }
 @media (max-width:768px){
   .yr-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .yr-month{padding:7px 6px}
@@ -1496,7 +1526,8 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   .yr-mhead b{font-size:18px}
   #yrLabel{min-width:84px}
   #view-year .mode-sep{display:none}
-  .yr-big b{font-size:48px}
+  .yr-wrap{grid-template-columns:1fr}
+  .ydp-num{font-size:96px}
 }
 </style>
 </head>
@@ -1562,10 +1593,11 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
         </div>
       </div>
       <div class="yr-wrap">
+        <div class="daily-block yr-day" id="yrDay"></div>
         <div class="yr-months" id="yrMonths"></div>
-        <div class="daily-block yr-panel" id="yrPanel"></div>
+        <div class="daily-block yr-tbl" id="yrPanel"></div>
       </div>
-      <p class="wk-note">날짜를 누르면 오른쪽에 그날 일정이 나오고, 달 이름을 누르면 그 달 월간으로 갑니다. ● 보라=일정, ● 파랑=마감인 할 일, 빨간 숫자=공휴일·휴업일, 노란 밑줄=학교 행사(수업 없음).</p>
+      <p class="wk-note">날짜를 누르면 왼쪽 하루 페이지와 오른쪽 일정 표가 그날로 바뀌고, 달 이름을 누르면 그 달 월간으로 갑니다. 일정 표 빈 줄에 적고 Enter를 누르면 그날 일정으로 저장됩니다. ● 보라=일정, ● 파랑=마감인 할 일, 빨간 숫자=공휴일·휴업일, 노란 밑줄=학교 행사(수업 없음).</p>
     </div>
 
     <!-- MONTH -->
@@ -3145,43 +3177,146 @@ function renderYear(){
       if(hol) list.push(`<div class="${hk==='event'?'v':'h'}" onclick="yrPick('${ds}')">${m}/${d} ${esc(hol)}</div>`);
       mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(t.title)}</div>`); });
     }
-    const more=list.length>4?`<div style="opacity:.7">+${list.length-4}개</div>`:'';
+    const more=list.length>3?`<div style="opacity:.7">+${list.length-3}개</div>`:'';
     return `<div class="daily-block yr-month">
       <div class="yr-mhead" onclick="yrGoMonth('${dk(y,m,1)}')" title="${m}월 월간으로"><b>${m}월</b><span>${school||m===1?y:''}</span></div>
       <div class="yr-mgrid">${cells}</div>
-      <div class="yr-list">${list.slice(0,4).join('')}${more}</div>
+      <div class="yr-list">${list.slice(0,3).join('')}${more}</div>
     </div>`;
   }).join('');
   renderYrPanel();
 }
-function renderYrPanel(){
-  const el=document.getElementById('yrPanel'); if(!el) return;
+// 24절기 (21세기 근사식: [Y×0.2422+C] − 윤년 보정, 날짜만 사용)
+const SOLAR_TERMS=[['소한',5.4055,'작은 추위, 실제로는 가장 추운 무렵'],['대한',20.12,'큰 추위, 겨울을 마무리하는 때'],
+ ['입춘',3.87,'봄이 시작되는 날'],['우수',18.73,'눈이 녹아 비가 되는 때'],['경칩',5.63,'겨울잠 자던 개구리가 깨어나는 때'],
+ ['춘분',20.646,'낮과 밤의 길이가 같아지는 날'],['청명',4.81,'하늘이 맑고 밝아지는 때'],['곡우',20.1,'봄비가 내려 곡식을 기르는 때'],
+ ['입하',5.52,'여름이 시작되는 날'],['소만',21.04,'햇볕이 풍부해 만물이 자라는 때'],['망종',5.678,'보리를 거두고 모를 심는 때'],
+ ['하지',21.37,'낮이 가장 긴 날'],['소서',7.108,'작은 더위가 시작되는 때'],['대서',22.83,'더위가 가장 심한 때'],
+ ['입추',7.5,'가을이 시작되는 날'],['처서',23.13,'더위가 물러가는 때'],['백로',7.646,'풀잎에 흰 이슬이 맺히는 때'],
+ ['추분',23.042,'낮과 밤의 길이가 다시 같아지는 날'],['한로',8.318,'찬 이슬이 맺히는 때'],['상강',23.438,'서리가 내리기 시작하는 때'],
+ ['입동',7.438,'겨울이 시작되는 날'],['소설',22.36,'첫눈이 내리는 때'],['대설',7.18,'눈이 많이 내리는 때'],['동지',21.94,'밤이 가장 긴 날, 팥죽 먹는 날']];
+function termsOf(y){
+  const Y=y%100;
+  return SOLAR_TERMS.map(([n,C,desc],i)=>{
+    const L=i<4?Math.floor((Y-1)/4):Math.floor(Y/4);
+    const d=Math.floor(Y*0.2422+C)-L;
+    return {i, name:n, desc, ds:dk(y, Math.floor(i/2)+1, d)};
+  });
+}
+function termAround(ds){
+  const y=+ds.slice(0,4);
+  const all=[...termsOf(y-1),...termsOf(y),...termsOf(y+1)];
+  let cur=all[0], next=null;
+  for(const t of all){ if(t.ds<=ds) cur=t; else { next=t; break; } }
+  return {cur,next};
+}
+function dayDiff(a,b){ const [y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number); return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/86400000); }
+const GAN='갑을병정무기경신임계', JI='자축인묘진사오미신유술해';
+const ANI=[['쥐','🐭'],['소','🐮'],['호랑이','🐯'],['토끼','🐰'],['용','🐲'],['뱀','🐍'],['말','🐴'],['양','🐑'],['원숭이','🐵'],['닭','🐔'],['개','🐶'],['돼지','🐷']];
+function ganji(i){ i=((i%60)+60)%60; return {txt:GAN[i%10]+JI[i%12], ani:ANI[i%12]}; }
+function dayGanji(ds){ return ganji(10+dayDiff('1900-01-01',ds)); }   // 1900-01-01 = 갑술일
+function moonOf(ds){
+  const [y,m,d]=ds.split('-').map(Number);
+  const syn=29.530588853, ref=Date.UTC(2000,0,6,18,14);
+  const age=(((Date.UTC(y,m-1,d,3)-ref)/86400000)%syn+syn)%syn;   // 한국 정오 무렵
+  const p=age/syn;
+  const name= age<1.5?'삭(새달)':age<6.5?'초승달':age<9.4?'상현달':age<13.8?'차오르는 달':age<16.2?'보름달':age<20.8?'기우는 달':age<23.8?'하현달':age<28.2?'그믐달':'삭(새달)';
+  return {age,p,name};
+}
+function moonSvg(p,r=17){
+  const cx=r+1, cy=r+1, c=Math.cos(2*Math.PI*p), rx=Math.abs(c)*r, wax=p<0.5;
+  const outer=wax?1:0, inner= wax?(c>0?0:1):(c>0?1:0);
+  const lit=`M${cx},${cy-r} A${r},${r} 0 0 ${outer} ${cx},${cy+r} A${rx},${r} 0 0 ${inner} ${cx},${cy-r}Z`;
+  return `<svg width="${2*r+2}" height="${2*r+2}" viewBox="0 0 ${2*r+2} ${2*r+2}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.25)"/><path d="${lit}" fill="#ffe9a8"/></svg>`;
+}
+const SEASON_SCENE={
+  봄:{bg:'linear-gradient(170deg,#ffd6e7,#b8e1c3)',em:[['🌸',26,12,10],['🌸',18,64,26],['🌱',22,30,56],['🌷',24,80,58],['🦋',16,52,8]]},
+  여름:{bg:'linear-gradient(170deg,#8fd3ff,#3a86d9)',em:[['☀️',28,74,6],['🌊',26,8,58],['🌊',26,42,60],['🌻',22,84,56],['🍉',18,22,12]]},
+  가을:{bg:'linear-gradient(170deg,#ffcf8a,#d9643a)',em:[['🍁',24,14,10],['🍂',18,60,22],['🌾',26,30,56],['🌕',22,78,8],['🍎',18,80,60]]},
+  겨울:{bg:'linear-gradient(170deg,#c9d8ef,#5f7aa6)',em:[['❄️',16,10,8],['❄️',12,48,18],['❄️',14,86,10],['⛄',30,64,48],['🌲',26,18,50]]},
+};
+function seasonOfTerm(i){ return i>=2&&i<=7?'봄':i>=8&&i<=13?'여름':i>=14&&i<=19?'가을':'겨울'; }
+window.yrStep = function(n){
+  const [y,m,d]=yrRefDate().split('-').map(Number); const t=new Date(y,m-1,d+n);
+  window.yrSel=dk(t.getFullYear(),t.getMonth()+1,t.getDate());
+  const ty=t.getFullYear(), tm=t.getMonth()+1;
+  const inView=yrMonths().some(([yy,mm])=>yy===ty&&mm===tm);
+  if(!inView) window.yrYear = yrMode()==='school' ? (tm<3?ty-1:ty) : ty;
+  renderYear();
+};
+function renderYrDay(){
+  const el=document.getElementById('yrDay'); if(!el) return;
   const ds=yrRefDate(); const [y,m,d]=ds.split('-').map(Number);
   const wd=new Date(y,m-1,d).getDay(), dn=['일','월','화','수','목','금','토'];
+  const hol=holidayName(ds), hk=holidayKind(ds);
+  const n=dayDiff(dk(y,1,1),ds)+1, tot=dayDiff(dk(y,1,1),dk(y+1,1,1));
+  const {cur,next}=termAround(ds), season=seasonOfTerm(cur.i), sc=SEASON_SCENE[season];
+  const isTerm=cur.ds===ds, mo=moonOf(ds), dg=dayGanji(ds), yg=ganji(y-4);
+  const red=hk==='off'||wd===0;
+  el.innerHTML=`
+    <div class="ydp-nav"><button onclick="yrStep(-1)" title="전날">‹</button><span>${y}년 하루 페이지${ds===getTodayStr()?' · 오늘':''}</span><button onclick="yrStep(1)" title="다음날">›</button></div>
+    <div class="ydp-main">
+      <div class="ydp-side"><b>${m}</b>월</div>
+      <div class="ydp-num ${red?'red':''}">${d}</div>
+      <div class="ydp-side" style="${red?'color:var(--high)':wd===6?'color:var(--accent)':''}"><b style="font-family:inherit;font-size:15px;font-weight:700;color:inherit">${dn[wd]}</b>요일<br><span style="font-weight:600">${season}</span></div>
+    </div>
+    ${hol?`<div style="text-align:center;margin-bottom:4px"><span class="hol-badge ${hk==='event'?'evt':''}">${hk==='event'?'🏫 ':''}${esc(hol)}</span></div>`:''}
+    <div class="ydp-count">올해 ${n}번째 날 · ${n} / ${tot}</div>
+    <div class="ydp-scene" style="background:${sc.bg}">
+      ${sc.em.map(([e,sz,x,yy])=>`<span class="em" style="font-size:${sz}px;left:${x}%;top:${yy}%">${e}</span>`).join('')}
+      <div class="cap">${isTerm?`오늘은 ${cur.name}`:`절기 · ${cur.name}`}</div>
+    </div>
+    <div class="ydp-term"><b>${cur.name}</b> — ${cur.desc}${next?`<br>다음 절기 <b>${next.name}</b> ${+next.ds.slice(5,7)}/${+next.ds.slice(8)} (D-${dayDiff(ds,next.ds)})`:''}</div>
+    <div class="ydp-row">
+      <div class="ydp-box">${moonSvg(mo.p)}<div><b>${mo.name}</b>월령 ${Math.round(mo.age)}일</div></div>
+      <div class="ydp-box"><span class="ani">${dg.ani[1]}</span><div><b>${dg.txt}일</b>${yg.txt}년 ${yg.ani[0]}띠</div></div>
+    </div>`;
+}
+function renderYrPanel(){
+  renderYrDay();
+  const el=document.getElementById('yrPanel'); if(!el) return;
+  const keep=document.activeElement&&document.activeElement.id==='ytIn' ? document.getElementById('ytIn').value : null;
+  const ds=yrRefDate(); const [y,m,d]=ds.split('-').map(Number);
   const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
   const tks=tasksOn(ds).filter(t=>!isEvent(t));
   const j=(window.journals||{})[ds]||{};
-  const clr= hk==='off'||wd===0 ? 'color:var(--high)' : wd===6 ? 'color:var(--accent)' : '';
-  const taskRow=t=>{ const done=t.status==='done';
-    return `<div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div>
-      <span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; };
+  const rows=[];
+  if(hol) rows.push(`<tr class="yt-hol ${hk==='event'?'evt':''}"><td>·</td><td>${hk==='event'?'🏫':'🏖'} ${esc(hol)}</td></tr>`);
+  let no=0;
+  mk.evs.forEach(t=>rows.push(`<tr><td>${++no}</td><td><div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div></td></tr>`));
+  tks.forEach(t=>{ const done=t.status==='done';
+    rows.push(`<tr><td>${++no}</td><td><div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div><span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div></td></tr>`); });
+  rows.push(`<tr><td>${++no}</td><td><input class="yt-in" id="ytIn" placeholder="일정 적고 Enter" onkeydown="ytKey(event)"></td></tr>`);
+  while(no<10) rows.push(`<tr><td>${++no}</td><td onclick="document.getElementById('ytIn').focus()"></td></tr>`);
   const jl=['morning','closing','content'].map(f=>{
     const tx=(j[f]||'').trim(); if(!tx) return '';
-    const lab={morning:'🌅',closing:'🌇',content:'📝'}[f];
-    return `<div class="yr-jl">${lab} ${esc(tx.replace(/^\s*\[[ xX]?\]\s?/gm,'· '))}</div>`;
+    return `<div class="yr-jl">${{morning:'🌅',closing:'🌇',content:'📝'}[f]} ${esc(tx.replace(/^\s*\[[ xX]?\]\s?/gm,'· '))}</div>`;
   }).join('');
   el.innerHTML=`
-    <div class="yr-big"><b style="${clr}">${d}</b><div><strong>${m}월 ${dn[wd]}요일</strong><br>${y}년${ds===getTodayStr()?' · 오늘':''}</div></div>
-    ${hol?`<div style="margin-top:8px"><span class="hol-badge ${hk==='event'?'evt':''}">${hk==='event'?'🏫 ':''}${esc(hol)}</span></div>`:''}
-    <div class="yr-sec"><h4>📌 일정</h4>${mk.evs.length?mk.evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div>`).join(''):'<div class="empty">없음</div>'}</div>
-    <div class="yr-sec"><h4>✅ 할 일</h4>${tks.length?tks.map(taskRow).join(''):'<div class="empty">없음</div>'}</div>
+    <div class="yt-head"><b>${ds}</b><button class="btn btn-primary btn-sm" onclick="openDaily('${ds}')">일간 열기</button></div>
+    <table class="yt-table"><tr><th>No.</th><th>일정 · 할 일</th></tr>${rows.join('')}</table>
     ${jl?`<div class="yr-sec"><h4>📝 일간 기록</h4>${jl}</div>`:''}
     <div class="yr-btns">
-      <button class="btn btn-primary btn-sm" onclick="openDaily('${ds}')">일간 열기</button>
       <button class="btn btn-ghost btn-sm" onclick="yrGoWeek()">이 주 보기</button>
-      <button class="btn btn-ghost btn-sm" onclick="yrAdd()">+ 추가</button>
+      <button class="btn btn-ghost btn-sm" onclick="yrAdd()">+ 자세히 추가</button>
     </div>`;
+  if(keep!==null){ const i=document.getElementById('ytIn'); i.value=keep; i.focus(); }
+  if(window.ytFocus){ window.ytFocus=false; document.getElementById('ytIn')?.focus(); }
 }
+// 일정 표 빈 줄에 적고 Enter → 그날 하루짜리 일정(kind:event)으로 저장
+window.ytKey = async function(e){
+  if(e.key!=='Enter' || e.isComposing) return;
+  e.preventDefault();
+  const title=e.target.value.trim(); if(!title) return;
+  const ds=yrRefDate(); e.target.value=''; window.ytFocus=true;
+  const cats=getCats().flatMap(g=>g.items);
+  const category=cats.includes('학교 행사')?'학교 행사':cats.includes('기타')?'기타':(cats[0]||'기타');
+  try{
+    await addDoc(collection(db,COL), {title, kind:'event', priority:'MID', category, start:ds, deadline:ds,
+      status:'event', span:'all', progress:0, alarm:0, assignee:'', note:'', createdAt:serverTimestamp()});
+    toast('📌 일정이 추가되었습니다');
+  }catch(err){ toast('저장 실패: '+err.message, true); }
+};
 
 // ── WEEK (위클리) ────────────────────────────────────
 // 일간과 같은 데이터(journals/{날짜}의 morning·closing·content, tasks)를 한 주로 모아 보여 주고 고친다.
