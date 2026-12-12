@@ -1449,6 +1449,55 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   .cal-nav{flex-wrap:wrap}
 }
 
+/* ── 연간 ── 12달을 한 화면에, 고른 날 일정은 오른쪽 */
+.yr-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.yr-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.yr-month{margin-bottom:0;padding:9px 10px 8px}
+.yr-mhead{display:flex;align-items:baseline;justify-content:space-between;cursor:pointer;margin-bottom:5px}
+.yr-mhead b{font-family:'Instrument Serif',serif;font-size:21px;font-weight:400}
+.yr-mhead span{font-size:10.5px;color:var(--text-dim)}
+.yr-mhead:hover b{color:var(--accent)}
+.yr-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.yr-dow{font-size:9.5px;font-weight:700;color:var(--text-dim);padding:1px 0 3px}
+.yr-dow.sun{color:var(--high)} .yr-dow.sat{color:var(--accent)}
+.yr-d{position:relative;font-size:11px;line-height:1;padding:3px 0 7px;border-radius:6px;cursor:pointer;font-variant-numeric:tabular-nums}
+.yr-d:hover{background:var(--accent-light)}
+.yr-d.sun,.yr-d.off{color:var(--high)} .yr-d.sat{color:var(--accent)}
+.yr-d.vac{opacity:.5}
+.yr-d.evt{box-shadow:inset 0 -2px 0 #f5b84b}
+.yr-d.today{background:var(--accent);color:#fff!important;font-weight:700;opacity:1}
+.yr-d.sel{outline:2px solid var(--accent);outline-offset:-1px;opacity:1}
+.yr-dots{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:2px}
+.yr-dots i{width:4px;height:4px;border-radius:50%;display:block}
+.yr-dots .e{background:#a78bfa} .yr-dots .t{background:#6f9dff}
+.yr-d.today .yr-dots i{background:#fff}
+.yr-list{min-height:66px;margin-top:6px;border-top:1px solid var(--border);padding-top:5px;font-size:10.5px;line-height:1.55;color:var(--text-muted);min-height:16px}
+.yr-list div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.yr-list div:hover{color:var(--accent)}
+.yr-list .h{color:var(--high)} .yr-list .v{color:#f5b84b} .yr-list .e{color:#c4b5fd}
+.yr-panel{position:sticky;top:12px;margin-bottom:0;padding:14px 16px}
+.yr-big{display:flex;align-items:flex-end;gap:10px}
+.yr-big b{font-family:'Instrument Serif',serif;font-size:64px;line-height:.9;font-weight:400}
+.yr-big div{font-size:12px;color:var(--text-muted);line-height:1.5;padding-bottom:4px}
+.yr-big div strong{font-size:14px;color:var(--text)}
+.yr-sec{margin-top:12px;border-top:1px solid var(--border);padding-top:9px}
+.yr-sec h4{font-size:11px;font-weight:700;color:var(--text-dim);margin:0 0 5px}
+.yr-sec .empty{font-size:12px;color:var(--text-dim)}
+.yr-jl{font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:7.8em;overflow:hidden}
+.yr-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:1280px){ .yr-months{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:1100px){ .yr-wrap{grid-template-columns:1fr} .yr-panel{position:static;order:-1} .yr-months{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:900px){ .yr-months{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:768px){
+  .yr-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .yr-month{padding:7px 6px}
+  .yr-d{font-size:10.5px;padding:4px 0 7px}
+  .yr-list{display:none}
+  .yr-mhead b{font-size:18px}
+  #yrLabel{min-width:84px}
+  #view-year .mode-sep{display:none}
+  .yr-big b{font-size:48px}
+}
 </style>
 </head>
 <body>
@@ -1475,6 +1524,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   <div class="logo">Work<em>Flow</em></div>
   <div class="header-center">
     <div class="tab active" onclick="switchTab('home')">🏠 홈</div>
+    <div class="tab" onclick="switchTab('year')">📆 연간</div>
     <div class="tab" onclick="switchTab('month')">📅 월간</div>
     <div class="tab" onclick="switchTab('daily')">📝 일간</div>
     <div class="tab" onclick="switchTab('todo')">✅ 할 일</div>
@@ -1499,11 +1549,35 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 <div class="app">
   <div class="content">
 
+    <!-- YEAR (연간) -->
+    <div class="view" id="view-year">
+      <div class="page-header">
+        <div class="page-title">연간</div>
+        <div class="cal-nav">
+          <button class="mode-btn on">연간</button>
+          <button class="mode-btn" onclick="yrGoMonth()">월간</button>
+          <button class="mode-btn" onclick="yrGoWeek()">주간</button>
+          <span class="mode-sep"></span>
+          <button onclick="shiftYear(-1)" title="이전 해">‹</button>
+          <span class="cal-month-label" id="yrLabel"></span>
+          <button onclick="shiftYear(1)" title="다음 해">›</button>
+          <button id="yrModeBtn" onclick="toggleYrMode()" title="1월부터 / 3월(학년도)부터">3월부터</button>
+          <button onclick="goThisYear()">오늘</button>
+        </div>
+      </div>
+      <div class="yr-wrap">
+        <div class="yr-months" id="yrMonths"></div>
+        <div class="daily-block yr-panel" id="yrPanel"></div>
+      </div>
+      <p class="wk-note">날짜를 누르면 오른쪽에 그날 일정이 나오고, 달 이름을 누르면 그 달 월간으로 갑니다. ● 보라=일정, ● 파랑=마감인 할 일, 빨간 숫자=공휴일·휴업일, 노란 밑줄=학교 행사(수업 없음).</p>
+    </div>
+
     <!-- MONTH -->
     <div class="view" id="view-month">
       <div class="page-header">
         <div class="page-title">월간</div>
         <div class="cal-nav">
+          <button class="mode-btn" onclick="goYearFromCal()">연간</button>
           <button class="mode-btn on" onclick="setCalMode('month')">월간</button>
           <button class="mode-btn" onclick="setCalMode('week')">주간</button>
           <span class="mode-sep"></span>
@@ -1536,6 +1610,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="page-header">
         <div class="page-title">주간</div>
         <div class="cal-nav">
+          <button class="mode-btn" onclick="goYearFromCal()">연간</button>
           <button class="mode-btn" onclick="setCalMode('month')">월간</button>
           <button class="mode-btn on" onclick="setCalMode('week')">주간</button>
           <span class="mode-sep"></span>
@@ -1899,6 +1974,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 <div class="mobile-nav">
   <div class="mobile-nav-inner">
     <div class="mobile-tab active" onclick="switchTab('home')"><div class="mobile-tab-icon">🏠</div>홈</div>
+    <div class="mobile-tab" onclick="switchTab('year')"><div class="mobile-tab-icon">📆</div>연간</div>
     <div class="mobile-tab" onclick="switchTab('month')"><div class="mobile-tab-icon">📅</div>월간</div>
     <div class="mobile-tab" onclick="switchTab('daily')"><div class="mobile-tab-icon">📝</div>일간</div>
     <div class="mobile-tab" onclick="switchTab('todo')"><div class="mobile-tab-icon">✅</div>할 일</div>
@@ -2887,18 +2963,19 @@ window.switchTab = async function(view){
   if(window.dirtyMemo) await flushMemo();
   document.querySelectorAll('.tab,.mobile-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  const map={home:0,month:1,week:1,daily:2,todo:3,goal:4,class:5,student:6,merit:7,check:8,club:9,timetable:10};
+  const map={home:0,year:1,month:2,week:2,daily:3,todo:4,goal:5,class:6,student:7,merit:8,check:9,club:10,timetable:11};
   document.querySelectorAll('.tab')[map[view]]?.classList.add('active');
   document.querySelectorAll('.mobile-tab')[map[view]]?.classList.add('active');
   document.getElementById('view-'+view).classList.add('active');
   if(TAB_GROUP[view]) loadGroup(TAB_GROUP[view]);
   (GROUP_EXTRA[view]||[]).forEach(g=>loadGroup(g));
   // 업무 추가 버튼은 월간·일간·할 일에서만 (모바일에서 저장 버튼을 가리지 않도록)
-  document.body.classList.toggle('fab-on', ['home','month','week','daily','todo'].includes(view));
+  document.body.classList.toggle('fab-on', ['home','year','month','week','daily','todo'].includes(view));
   document.body.classList.toggle('home-mode', view==='home');
   document.body.classList.add('dark-ui');
   if(view==='daily'){ if(!window.dailyDate) window.dailyDate=getTodayStr(); loadDaily(window.dailyDate); }
   else if(view==='week'){ if(!window.weekStart) window.weekStart=defaultWeekStart(); renderWeek(); }
+  else if(view==='year') renderYear();
   else if(view==='timetable') renderTimetable();
   else if(view==='class'){ if(window.clsView==='cal') renderClassCal(); else renderClass(); }
   else if(view==='student') renderStudent();
@@ -2985,6 +3062,7 @@ function renderCalendar(){
   if(rem>0) for(let d=1;d<=7-rem;d++) html+=`<div class="cal-cell other"><div class="cal-date">${d}</div></div>`;
   el.innerHTML=html;
   renderWeek();
+  renderYear();
 }
 
 window.openDaily = function(dateStr){
@@ -2997,6 +3075,119 @@ window.goMonthFromDaily = function(){
   window.weekStart=mondayOf(window.dailyDate);
   switchTab('month');
 };
+
+// ── YEAR (연간) ──────────────────────────────────────
+// 12달을 한 화면에. 공휴일·휴업일·학교 행사, 일정(kind:event), 마감인 할 일을 표시. 데이터는 그대로 읽기만 함.
+function yrMode(){ try{ return localStorage.getItem('wf_yrMode')==='school'?'school':'cal'; }catch(e){ return 'cal'; } }
+window.yrYear=null; window.yrSel=null;
+function yrDefaultYear(){ return yrMode()==='school' ? schoolYear() : new Date().getFullYear(); }
+function yrMonths(){   // [ [y,m], ... ] 12개
+  const y=window.yrYear, out=[];
+  if(yrMode()==='school'){ for(let i=0;i<12;i++){ const m=3+i; out.push(m<=12?[y,m]:[y+1,m-12]); } }
+  else for(let m=1;m<=12;m++) out.push([y,m]);
+  return out;
+}
+window.toggleYrMode = function(){
+  const next=yrMode()==='school'?'cal':'school';
+  try{ localStorage.setItem('wf_yrMode', next); }catch(e){}
+  // 보던 날짜가 들어 있는 해로 맞춤
+  const d=window.yrSel||getTodayStr(); const [y,m]=d.split('-').map(Number);
+  window.yrYear = next==='school' ? (m<3?y-1:y) : y;
+  renderYear();
+};
+window.shiftYear = function(d){ window.yrYear+=d; renderYear(); };
+window.goThisYear = function(){ window.yrYear=yrDefaultYear(); window.yrSel=getTodayStr(); renderYear(); };
+// 월간·주간 머리의 [연간] → 보던 달이 있는 해로
+window.goYearFromCal = function(){
+  let ref = isActive('week') && window.weekStart ? window.weekStart : window.calDate;
+  const ds=dk(ref.getFullYear(), ref.getMonth()+1, isActive('week')?ref.getDate():1);
+  const m=ref.getMonth()+1;
+  window.yrYear = yrMode()==='school' ? (m<3?ref.getFullYear()-1:ref.getFullYear()) : ref.getFullYear();
+  if(!window.yrSel || window.yrSel.slice(0,7)!==ds.slice(0,7)) window.yrSel = (ds.slice(0,7)===getTodayStr().slice(0,7)) ? getTodayStr() : ds;
+  switchTab('year');
+};
+function yrRefDate(){ return window.yrSel || getTodayStr(); }
+window.yrGoMonth = function(ym){
+  const [y,m]=(ym||yrRefDate()).split('-').map(Number);
+  window.calDate=new Date(y,m-1,1);
+  setCalMode('month');
+};
+window.yrGoWeek = function(){
+  window.weekStart=mondayOf(yrRefDate());
+  setCalMode('week');
+};
+window.yrPick = function(ds){ window.yrSel=ds; renderYear(); };
+window.yrAdd = function(){ window.dailyDate=yrRefDate(); openModalForDaily(); };
+function yrMarks(ds){
+  const evs=[], due=[];
+  for(const t of window.tasks){
+    if(t._hidden && !isEvent(t)) continue;
+    if(isEvent(t)){ if(taskCoversDate(t,ds)) evs.push(t); }
+    else if(dueOf(t)===ds) due.push(t);
+  }
+  return {evs, due};
+}
+function renderYear(){
+  const box=document.getElementById('yrMonths'); if(!box || !isActive('year')) return;
+  if(window.yrYear==null) window.yrYear=yrDefaultYear();
+  if(!window.yrSel) window.yrSel=getTodayStr();
+  const school=yrMode()==='school', today=getTodayStr(), months=yrMonths();
+  document.getElementById('yrLabel').textContent = school ? `${window.yrYear}학년도` : `${window.yrYear}년`;
+  const mb=document.getElementById('yrModeBtn'); if(mb){ mb.classList.add('mode-btn'); mb.classList.toggle('on', school); }
+  const dow=['일','월','화','수','목','금','토'];
+  box.innerHTML=months.map(([y,m])=>{
+    const first=new Date(y,m-1,1).getDay(), last=new Date(y,m,0).getDate();
+    let cells=dow.map((d,i)=>`<div class="yr-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+    for(let i=0;i<first;i++) cells+='<div></div>';
+    const list=[];
+    for(let d=1;d<=last;d++){
+      const ds=dk(y,m,d), wd=(first+d-1)%7;
+      const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
+      const cls=['yr-d', wd===0?'sun':wd===6?'sat':'', hk==='off'?'off':'', hk==='event'?'evt':'',
+        (isVacation(ds)&&!hol)?'vac':'', ds===today?'today':'', ds===window.yrSel&&ds!==today?'sel':''].join(' ');
+      const tip=[hol, ...mk.evs.map(t=>t.title), ...mk.due.map(t=>'마감: '+t.title)].filter(Boolean).join(' · ');
+      const dots=(mk.evs.length?'<i class="e"></i>':'')+(mk.due.length?'<i class="t"></i>':'');
+      cells+=`<div class="${cls}" onclick="yrPick('${ds}')"${tip?` title="${esc(tip)}"`:''}>${d}${dots?`<span class="yr-dots">${dots}</span>`:''}</div>`;
+      if(hol) list.push(`<div class="${hk==='event'?'v':'h'}" onclick="yrPick('${ds}')">${m}/${d} ${esc(hol)}</div>`);
+      mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(t.title)}</div>`); });
+    }
+    const more=list.length>4?`<div style="opacity:.7">+${list.length-4}개</div>`:'';
+    return `<div class="daily-block yr-month">
+      <div class="yr-mhead" onclick="yrGoMonth('${dk(y,m,1)}')" title="${m}월 월간으로"><b>${m}월</b><span>${school||m===1?y:''}</span></div>
+      <div class="yr-mgrid">${cells}</div>
+      <div class="yr-list">${list.slice(0,4).join('')}${more}</div>
+    </div>`;
+  }).join('');
+  renderYrPanel();
+}
+function renderYrPanel(){
+  const el=document.getElementById('yrPanel'); if(!el) return;
+  const ds=yrRefDate(); const [y,m,d]=ds.split('-').map(Number);
+  const wd=new Date(y,m-1,d).getDay(), dn=['일','월','화','수','목','금','토'];
+  const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
+  const tks=tasksOn(ds).filter(t=>!isEvent(t));
+  const j=(window.journals||{})[ds]||{};
+  const clr= hk==='off'||wd===0 ? 'color:var(--high)' : wd===6 ? 'color:var(--accent)' : '';
+  const taskRow=t=>{ const done=t.status==='done';
+    return `<div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div>
+      <span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; };
+  const jl=['morning','closing','content'].map(f=>{
+    const tx=(j[f]||'').trim(); if(!tx) return '';
+    const lab={morning:'🌅',closing:'🌇',content:'📝'}[f];
+    return `<div class="yr-jl">${lab} ${esc(tx.replace(/^\s*\[[ xX]?\]\s?/gm,'· '))}</div>`;
+  }).join('');
+  el.innerHTML=`
+    <div class="yr-big"><b style="${clr}">${d}</b><div><strong>${m}월 ${dn[wd]}요일</strong><br>${y}년${ds===getTodayStr()?' · 오늘':''}</div></div>
+    ${hol?`<div style="margin-top:8px"><span class="hol-badge ${hk==='event'?'evt':''}">${hk==='event'?'🏫 ':''}${esc(hol)}</span></div>`:''}
+    <div class="yr-sec"><h4>📌 일정</h4>${mk.evs.length?mk.evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div>`).join(''):'<div class="empty">없음</div>'}</div>
+    <div class="yr-sec"><h4>✅ 할 일</h4>${tks.length?tks.map(taskRow).join(''):'<div class="empty">없음</div>'}</div>
+    ${jl?`<div class="yr-sec"><h4>📝 일간 기록</h4>${jl}</div>`:''}
+    <div class="yr-btns">
+      <button class="btn btn-primary btn-sm" onclick="openDaily('${ds}')">일간 열기</button>
+      <button class="btn btn-ghost btn-sm" onclick="yrGoWeek()">이 주 보기</button>
+      <button class="btn btn-ghost btn-sm" onclick="yrAdd()">+ 추가</button>
+    </div>`;
+}
 
 // ── WEEK (위클리) ────────────────────────────────────
 // 일간과 같은 데이터(journals/{날짜}의 morning·closing·content, tasks)를 한 주로 모아 보여 주고 고친다.
@@ -3045,7 +3236,8 @@ function weekDays(){
 function weekLabelText(days){
   const [y,m,d]=days[0].split('-').map(Number);
   const fmt=s=>{ const [,mm,dd]=s.split('-').map(Number); return `${mm}/${dd}`; };
-  return `${y}년 ${m}월 ${Math.ceil(d/7)}주 <small style="font-size:12px;opacity:.75">${fmt(days[0])} ~ ${fmt(days[days.length-1])}</small>`;
+  const th=new Date(y,m-1,d+3);   // 목요일이 든 달의 몇째 주
+  return `${th.getFullYear()}년 ${th.getMonth()+1}월 ${Math.ceil(th.getDate()/7)}주 <small style="font-size:12px;opacity:.75">${fmt(days[0])} ~ ${fmt(days[days.length-1])}</small>`;
 }
 const WK_SECS=[
   {f:'morning', lab:'🌅 조회', cls:'dh-morning', add:'+ 조회 할 일', chk:true},
