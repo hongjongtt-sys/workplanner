@@ -1425,46 +1425,29 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .ydp-box{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);line-height:1.45}
 .ydp-box b{display:block;font-size:13px;color:var(--text)}
 .ydp-box .ani{font-size:26px}
-.yt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.yt-head b{font-family:'Instrument Serif',serif;font-size:22px;font-weight:400}
-.yt-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.yt-table th{background:rgba(255,255,255,.08);color:var(--text-muted);font-size:11px;font-weight:700;padding:5px 6px;text-align:left}
-.yt-table th:first-child,.yt-table td:first-child{width:46px;text-align:center;color:var(--text-dim);font-size:11px;white-space:nowrap}
-.yt-table td{vertical-align:middle}
-.yt-cell{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
-.yt-cell .wk-task{flex:0 1 auto}
-.yt-cell .yt-in{flex:1;min-width:60px;width:auto}
-.yt-lesson{display:inline-block;font-size:11px;color:#bda9ff;background:rgba(155,124,255,.15);border-radius:6px;padding:1px 6px}
-.yt-lesson.ex{color:#6fe3b6;background:rgba(72,217,164,.13)}
-.yt-table td{border-bottom:1px solid var(--border);padding:1px 6px;height:30px}
-.yt-table td .wk-task{padding:0}
-.yt-in{width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;outline:none;padding:4px 0}
+.yt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.yt-head b{font-family:'Instrument Serif',serif;font-size:24px;font-weight:400;flex:1}
+.yt-head .nb{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;width:26px;height:26px;cursor:pointer}
+.yt-head .nb:hover{color:var(--accent);border-color:var(--accent)}
+.ym-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.ym-table td{border-bottom:1px solid var(--border);padding:2px 5px;vertical-align:top;line-height:1.4;cursor:pointer}
+.ym-table td.d{width:42px;white-space:nowrap;color:var(--text-muted);font-size:11px;padding-top:4px}
+.ym-table td.d b{display:inline-block;width:18px;text-align:right;color:var(--text);font-size:12.5px;margin-right:3px}
+.ym-table tr.sat td.d,.ym-table tr.sat td.d b{color:var(--accent)}
+.ym-table tr.sun td.d,.ym-table tr.sun td.d b{color:var(--high)}
+.ym-table tr.sun td,.ym-table tr.sat td{background:rgba(255,255,255,.025)}
+.ym-table tr:hover td{background:var(--accent-light)}
+.ym-table tr.sel td{background:rgba(111,157,255,.2)}
+.ym-table tr.today td.d b{background:var(--accent);color:#fff;border-radius:5px;padding:0 2px}
+.ym-table td.c{height:24px;word-break:keep-all;overflow-wrap:anywhere}
+.ym-table td.c.cont{box-shadow:inset 3px 0 0 #a78bfa}
+.ym-table .h{color:var(--high);font-weight:600;display:block} .ym-table .v{color:#f5b84b;font-weight:600;display:block}
+.ym-table .e{color:#d6ccff;display:block} .ym-table .e i{font-style:normal;opacity:.65;font-size:10px}
+.ym-table .t{color:#6fe3b6;display:block;font-size:11.5px} .ym-table .t.done{opacity:.5;text-decoration:line-through}
+.ym-table .e:hover,.ym-table .t:hover{text-decoration:underline}
+.yt-in{width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12px;outline:none;padding:2px 0}
 .yt-in::placeholder{color:var(--text-dim)}
 .yt-in:focus{box-shadow:inset 0 -2px 0 var(--accent)}
-.yt-hol td{color:var(--high);font-weight:600}
-.yt-hol.evt td{color:#f5b84b}
-.yr-wrap.sched{grid-template-columns:minmax(0,1fr) 270px}
-.yr-wrap.sched .yr-day{display:none}
-.yr-months.ys{display:block}
-.ys-scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--border);background:rgba(10,14,30,.45);backdrop-filter:blur(8px)}
-.ys-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:10.5px}
-.ys-table th{position:sticky;top:0;background:rgba(30,38,70,.95);color:var(--text-muted);font-weight:700;padding:6px 2px;font-size:12px;cursor:pointer;border-bottom:1px solid var(--border)}
-.ys-table thead th small{display:block;font-size:9px;font-weight:500;color:var(--text-dim)}
-.ys-table thead th:hover{color:var(--accent)}
-.ys-table th.ys-d{width:26px;cursor:default;font-size:10.5px;color:var(--text-dim);background:rgba(30,38,70,.6);position:static}
-.ys-c{border:1px solid rgba(255,255,255,.06);padding:2px 4px;height:22px;vertical-align:top;cursor:pointer;overflow:hidden;line-height:1.35}
-.ys-c:hover{background:var(--accent-light)}
-.ys-c b{float:right;font-size:8.5px;font-weight:600;color:var(--text-dim);margin-left:2px}
-.ys-c.sat{background:rgba(111,157,255,.07)} .ys-c.sat b{color:var(--accent)}
-.ys-c.sun{background:rgba(255,107,129,.08)} .ys-c.sun b{color:var(--high)}
-.ys-c span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-.ys-c span i{font-style:normal;opacity:.7;font-size:9px}
-.ys-c .h{color:var(--high);font-weight:600} .ys-c .v{color:#f5b84b;font-weight:600} .ys-c .e{color:#d6ccff}
-.ys-c.cont{box-shadow:inset 3px 0 0 #a78bfa}
-.ys-c.today{outline:2px solid var(--accent);outline-offset:-2px}
-.ys-c.sel{background:rgba(111,157,255,.22)}
-.ys-none{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 4px,transparent 4px 8px)}
-@media (max-width:1100px){ .yr-wrap.sched{grid-template-columns:1fr} .yr-wrap.sched .yr-tbl{order:-1} }
 /* ── 주간(위클리) ── 일간의 조회·종례·자유 기록·할 일을 한 주로 모아 봄. 데이터는 일간과 같음 */
 .cal-nav .mode-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .cal-nav .mode-sep{width:1px;height:18px;background:var(--border2);margin:0 4px}
@@ -1510,13 +1493,14 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 }
 
 /* ── 연간 ── 12달을 한 화면에, 고른 날 일정은 오른쪽 */
-.yr-wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;gap:12px;align-items:start}
+.yr-wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:12px;align-items:start}
 .yr-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
 .yr-month{margin-bottom:0;padding:8px 8px 7px}
 .yr-mhead{display:flex;align-items:baseline;justify-content:space-between;cursor:pointer;margin-bottom:5px}
 .yr-mhead b{font-family:'Instrument Serif',serif;font-size:21px;font-weight:400}
 .yr-mhead span{font-size:10.5px;color:var(--text-dim)}
 .yr-mhead:hover b{color:var(--accent)}
+.yr-mhead.on b{color:var(--accent)} .yr-month:has(.yr-mhead.on){box-shadow:0 0 0 1.5px rgba(111,157,255,.55)}
 .yr-mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
 .yr-dow{font-size:9.5px;font-weight:700;color:var(--text-dim);padding:1px 0 3px}
 .yr-dow.sun{color:var(--high)} .yr-dow.sat{color:var(--accent)}
@@ -1613,9 +1597,6 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="page-header">
         <div class="page-title">연간</div>
         <div class="cal-nav">
-          <button class="mode-btn" id="yrViewCal" onclick="setYrView('cal')">12달 달력</button>
-          <button class="mode-btn" id="yrViewList" onclick="setYrView('list')">일년 일정표</button>
-          <span class="mode-sep"></span>
           <button onclick="shiftYear(-1)" title="이전 해">‹</button>
           <span class="cal-month-label" id="yrLabel"></span>
           <button onclick="shiftYear(1)" title="다음 해">›</button>
@@ -1628,7 +1609,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
         <div class="yr-months" id="yrMonths"></div>
         <div class="daily-block yr-tbl" id="yrPanel"></div>
       </div>
-      <p class="wk-note">날짜를 누르면 하루 페이지와 오른쪽 일정 표가 그날로 바뀌고, 달 이름을 누르면 그 달 월간으로 갑니다. 일정 표 칸에 적고 Enter를 누르면 그날 그 시간 일정으로 저장됩니다. 빨강=공휴일·휴업일, 노랑=학교 행사(수업 없음), 보라=일정(12달 달력에선 점, 일년 일정표에선 이름과 왼쪽 띠).</p>
+      <p class="wk-note">날짜나 달 이름을 누르면 오른쪽에 그 달 일정표가 나오고 하루 페이지도 그날로 바뀝니다. 일정표에서 고른 날 줄에 적고 Enter를 누르면 그날 일정으로 저장됩니다. 빨강=공휴일·휴업일, 노랑=학교 행사(수업 없음), 보라=일정(여러 날이면 왼쪽 띠), 초록=그날 마감인 할 일.</p>
     </div>
 
     <!-- MONTH -->
@@ -3187,33 +3168,14 @@ function yrMarks(ds){
   }
   return {evs, due};
 }
-function yrView(){ try{ return localStorage.getItem('wf_yrView')==='list'?'list':'cal'; }catch(e){ return 'cal'; } }
-window.setYrView = function(v){ try{ localStorage.setItem('wf_yrView', v); }catch(e){} renderYear(); };
-// 일년 일정표: 1~12월(열) × 1~31일(줄), 칸마다 공휴일·학교 행사·일정 이름
-function renderYrSched(box, months, today){
-  const dn=['일','월','화','수','목','금','토'];
-  let h=`<div class="ys-scroll"><table class="ys-table"><thead><tr><th class="ys-d"></th>${months.map(([y,m],i)=>
-    `<th onclick="yrGoMonth('${dk(y,m,1)}')" title="${m}월 월간으로">${m}월${i===0||m===1?`<small>${y}</small>`:''}</th>`).join('')}</tr></thead><tbody>`;
-  for(let d=1; d<=31; d++){
-    h+=`<tr><th class="ys-d">${d}</th>`;
-    for(const [y,m] of months){
-      if(d>new Date(y,m,0).getDate()){ h+='<td class="ys-none"></td>'; continue; }
-      const ds=dk(y,m,d), wd=new Date(y,m-1,d).getDay();
-      const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
-      const items=[];
-      if(hol) items.push(`<span class="${hk==='event'?'v':'h'}">${esc(hol)}</span>`);
-      let cont=false;
-      mk.evs.forEach(t=>{ const [s,e]=taskRange(t);
-        if(s===ds || d===1 && s<ds) items.push(`<span class="e">${esc(slotTitle(t))}${e&&e!==s&&s===ds?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
-        else cont=true; });
-      const tip=[hol,...mk.evs.map(t=>t.title)].filter(Boolean).join(' · ');
-      const cls=['ys-c', wd===0||hk==='off'?'sun':wd===6?'sat':'', cont?'cont':'', ds===today?'today':'', ds===window.yrSel?'sel':''].join(' ');
-      h+=`<td class="${cls}" onclick="yrPick('${ds}')"${tip?` title="${esc(ds+' '+tip)}"`:''}>${items.join('')}</td>`;
-    }
-    h+='</tr>';
-  }
-  box.innerHTML=h+'</tbody></table></div>';
-}
+// 달 이름 → 오른쪽에 그 달 일정표 (이번 달이면 오늘, 아니면 1일 선택)
+window.yrPickMonth = function(y,m){ const t=getTodayStr(); window.yrSel = t.slice(0,7)===dk(y,m,1).slice(0,7) ? t : dk(y,m,1); renderYear(); };
+window.yrShiftMonth = function(n){
+  const [y,m]=yrRefDate().split('-').map(Number); const d=new Date(y,m-1+n,1);
+  const ny=d.getFullYear(), nm=d.getMonth()+1;
+  window.yrYear = yrMode()==='school' ? (nm<3?ny-1:ny) : ny;   // 해가 넘어가면 12달도 따라감
+  window.yrPickMonth(ny, nm);
+};
 function renderYear(){
   const box=document.getElementById('yrMonths'); if(!box || !isActive('year')) return;
   if(window.yrYear==null) window.yrYear=yrDefaultYear();
@@ -3221,12 +3183,6 @@ function renderYear(){
   const school=yrMode()==='school', today=getTodayStr(), months=yrMonths();
   document.getElementById('yrLabel').textContent = school ? `${window.yrYear}학년도` : `${window.yrYear}년`;
   const mb=document.getElementById('yrModeBtn'); if(mb){ mb.classList.add('mode-btn'); mb.classList.toggle('on', school); }
-  const list=yrView()==='list';
-  document.getElementById('yrViewCal')?.classList.toggle('on', !list);
-  document.getElementById('yrViewList')?.classList.toggle('on', list);
-  document.querySelector('#view-year .yr-wrap')?.classList.toggle('sched', list);
-  if(list){ box.className='yr-months ys'; renderYrSched(box, months, today); renderYrPanel(); return; }
-  box.className='yr-months';
   const dow=['일','월','화','수','목','금','토'];
   box.innerHTML=months.map(([y,m])=>{
     const first=new Date(y,m-1,1).getDay(), last=new Date(y,m,0).getDate();
@@ -3246,7 +3202,7 @@ function renderYear(){
     }
     const more=list.length>3?`<div style="opacity:.7">+${list.length-3}개</div>`:'';
     return `<div class="daily-block yr-month">
-      <div class="yr-mhead" onclick="yrGoMonth('${dk(y,m,1)}')" title="${m}월 월간으로"><b>${m}월</b><span>${school||m===1?y:''}</span></div>
+      <div class="yr-mhead${window.yrSel.slice(0,7)===dk(y,m,1).slice(0,7)?' on':''}" onclick="yrPickMonth(${y},${m})" title="${m}월 일정표 보기"><b>${m}월</b><span>${school||m===1?y:''}</span></div>
       <div class="yr-mgrid">${cells}</div>
       <div class="yr-list">${list.slice(0,3).join('')}${more}</div>
     </div>`;
@@ -3342,55 +3298,45 @@ function renderYrDay(){
 function renderYrPanel(){
   renderYrDay();
   const el=document.getElementById('yrPanel'); if(!el) return;
-  const ae=document.activeElement, keep=ae&&ae.id&&ae.id.startsWith('ytIn_') ? {id:ae.id, v:ae.value} : null;
-  const ds=yrRefDate(); const [y,m,d]=ds.split('-').map(Number);
-  const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
-  const tks=tasksOn(ds).filter(t=>!isEvent(t));
-  const j=(window.journals||{})[ds]||{};
-  // 시간 칸: 조회 · 1~7교시 · 종례 · 방과후. 시간표의 내 수업과 보강·대체수업을 미리 채움
-  const lessons=hol?[]:lessonsOn(ds);
-  const extras=(window.extraLessons||[]).filter(l=>l.date===ds);
-  const slotEvs=k=>mk.evs.filter(t=>t.slot===k);
-  const allDay=mk.evs.filter(t=>!t.slot || !YT_SLOTS.some(x=>x.k===t.slot));
-  const evHtml=t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div>`;
+  const ae=document.activeElement, keep=ae&&ae.id==='ymIn' ? ae.value : null;
+  const sel=yrRefDate(), today=getTodayStr(); const [y,m]=sel.split('-').map(Number);
+  const last=new Date(y,m,0).getDate(), dn=['일','월','화','수','목','금','토'];
   const rows=[];
-  if(hol||allDay.length) rows.push(`<tr class="${hol?'yt-hol '+(hk==='event'?'evt':''):''}"><td>종일</td><td>${hol?`<div>${hk==='event'?'🏫':'🏖'} ${esc(hol)}</div>`:''}${allDay.map(evHtml).join('')}</td></tr>`);
-  YT_SLOTS.forEach(sl=>{
-    const ls=sl.p?lessons.find(l=>l.period===sl.p):null;
-    const ex=sl.p?extras.filter(l=>String(l.period)===String(sl.p)):[];
-    const pre=(ls?`<span class="yt-lesson">${esc(ls.label||'')} ${esc(ls.s||'')}</span>`:'')+ex.map(l=>`<span class="yt-lesson ex">${esc(l.title)}</span>`).join('');
-    rows.push(`<tr><td>${sl.lab}</td><td><div class="yt-cell">${pre}${slotEvs(sl.k).map(evHtml).join('')}<input class="yt-in" id="ytIn_${sl.k}" placeholder="${pre||slotEvs(sl.k).length?'+':'적고 Enter'}" onkeydown="ytKey(event,'${sl.k}')"></div></td></tr>`);
-  });
-  const taskHtml=tks.map(t=>{ const done=t.status==='done';
-    return `<div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div><span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; }).join('');
-  const jl=['morning','closing','content'].map(f=>{
-    const tx=(j[f]||'').trim(); if(!tx) return '';
-    return `<div class="yr-jl">${{morning:'🌅',closing:'🌇',content:'📝'}[f]} ${esc(tx.replace(/^\s*\[[ xX]?\]\s?/gm,'· '))}</div>`;
-  }).join('');
+  for(let d=1; d<=last; d++){
+    const ds=dk(y,m,d), wd=new Date(y,m-1,d).getDay();
+    const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
+    const items=[]; let cont=false;
+    if(hol) items.push(`<span class="${hk==='event'?'v':'h'}">${hk==='event'?'🏫':'🏖'} ${esc(hol)}</span>`);
+    mk.evs.forEach(t=>{ const [s,e]=taskRange(t);
+      if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}')">📌 ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
+      else cont=true; });
+    mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(t.title)}</span>`));
+    if(ds===sel) items.push(`<input class="yt-in" id="ymIn" placeholder="${items.length?'+ 일정':'일정 적고 Enter'}" onkeydown="ymKey(event)" onclick="event.stopPropagation()">`);
+    const cls=[wd===0||hk==='off'?'sun':wd===6?'sat':'', ds===sel?'sel':'', ds===today?'today':''].join(' ');
+    rows.push(`<tr class="${cls}" onclick="yrPick('${ds}')"><td class="d"><b>${d}</b>${dn[wd]}</td><td class="c${cont?' cont':''}">${items.join('')}</td></tr>`);
+  }
   el.innerHTML=`
-    <div class="yt-head"><b>${ds}</b><button class="btn btn-primary btn-sm" onclick="openDaily('${ds}')">일간 열기</button></div>
-    <table class="yt-table"><tr><th>시간</th><th>일정</th></tr>${rows.join('')}</table>
-    <div class="yr-sec"><h4>✅ 할 일</h4>${taskHtml||'<div class="empty">없음</div>'}</div>
-    ${jl?`<div class="yr-sec"><h4>📝 일간 기록</h4>${jl}</div>`:''}
+    <div class="yt-head"><button class="nb" onclick="yrShiftMonth(-1)" title="이전 달">‹</button><b>${m}월 일정</b><button class="nb" onclick="yrShiftMonth(1)" title="다음 달">›</button>
+      <button class="btn btn-ghost btn-sm" onclick="yrGoMonth()">월간</button></div>
+    <table class="ym-table">${rows.join('')}</table>
     <div class="yr-btns">
+      <button class="btn btn-primary btn-sm" onclick="openDaily('${sel}')">${+sel.slice(5,7)}/${+sel.slice(8)} 일간 열기</button>
       <button class="btn btn-ghost btn-sm" onclick="yrGoWeek()">이 주 보기</button>
       <button class="btn btn-ghost btn-sm" onclick="yrAdd()">+ 자세히 추가</button>
     </div>`;
-  if(keep){ const i=document.getElementById(keep.id); if(i){ i.value=keep.v; i.focus(); } }
-  if(window.ytFocus){ const i=document.getElementById(window.ytFocus); window.ytFocus=null; i?.focus(); }
+  if(keep!=null || window.ytFocus){ const i=document.getElementById('ymIn'); if(i){ if(keep!=null) i.value=keep; i.focus(); } window.ytFocus=null; }
 }
-const YT_SLOTS=[{k:'am',lab:'조회'},...[1,2,3,4,5,6,7].map(n=>({k:'p'+n,lab:n+'교시',p:n})),{k:'pm',lab:'종례'},{k:'after',lab:'방과후'}];
-// 시간 칸에 적고 Enter → 그날 하루짜리 일정(kind:event, slot:칸)으로 저장. 다른 화면에선 '3교시 · 제목'처럼 보임
-window.ytKey = async function(e, slot){
+// 고른 날 줄에 적고 Enter → 그날 하루짜리 일정(kind:event)으로 저장
+window.ymKey = async function(e){
   if(e.key!=='Enter' || e.isComposing) return;
   e.preventDefault();
   const title=e.target.value.trim(); if(!title) return;
-  const ds=yrRefDate(); e.target.value=''; window.ytFocus=e.target.id;
+  const ds=yrRefDate(); e.target.value=''; window.ytFocus=true;
   const cats=getCats().flatMap(g=>g.items);
   const category=cats.includes('학교 행사')?'학교 행사':cats.includes('기타')?'기타':(cats[0]||'기타');
   try{
     await addDoc(collection(db,COL), {title, kind:'event', priority:'MID', category, start:ds, deadline:ds,
-      status:'event', span:'all', progress:0, alarm:0, assignee:'', note:'', slot, createdAt:serverTimestamp()});
+      status:'event', span:'all', progress:0, alarm:0, assignee:'', note:'', createdAt:serverTimestamp()});
     toast('📌 일정이 추가되었습니다');
   }catch(err){ toast('저장 실패: '+err.message, true); }
 };
