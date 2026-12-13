@@ -1529,6 +1529,8 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .yr-sec .empty{font-size:12px;color:var(--text-dim)}
 .yr-jl{font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:7.8em;overflow:hidden}
 .yr-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ydp-mini{display:none;text-align:center;font-size:12px;color:var(--text-muted);margin-top:2px;cursor:pointer}
+.ym-more{display:none;cursor:pointer;font-size:11.5px;color:var(--text-dim);text-align:center;padding:6px 0 0}
 @media (max-width:1100px){ .yr-wrap{grid-template-columns:1fr 1fr} .yr-months{grid-column:1/-1;order:3} .yr-day,.yr-tbl{position:static} }
 @media (max-width:768px){
   .yr-months{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1539,8 +1541,24 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   #yrLabel{min-width:84px}
   #view-year .mode-sep{display:none}
   .yr-wrap{grid-template-columns:1fr}
-  .ydp-num{font-size:96px}
+  /* 폰: 하루 페이지는 한 줄 요약, 일정표는 일정 있는 날만, 12달은 3칸 */
+  .ydp-num{font-size:60px}
+  .ydp-main{margin:0}
+  .ydp-count,.ydp-scene,.ydp-term,.ydp-row{display:none}
+  .yr-day.open .ydp-count,.yr-day.open .ydp-scene,.yr-day.open .ydp-term,.yr-day.open .ydp-row{display:block}
+  .yr-day.open .ydp-row{display:flex}
+  .ydp-mini{display:block}
+  .ym-table tr.empty:not(.sel):not(.today){display:none}
+  .ym-more{display:block}
+  .yr-months{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .yr-month{padding:6px 4px}
+  .yr-mhead b{font-size:15px}
+  .yr-mhead span{display:none}
+  .yr-dow{font-size:8.5px}
+  .yr-d{font-size:9.5px;padding:2px 0 5px}
+  .yr-dots i{width:3px;height:3px}
 }
+.ym-table.all tr.empty{display:table-row!important}
 </style>
 </head>
 <body>
@@ -3157,7 +3175,12 @@ window.yrGoWeek = function(){
   window.weekStart=mondayOf(yrRefDate());
   setCalMode('week');
 };
-window.yrPick = function(ds){ window.yrSel=ds; renderYear(); };
+window.yrPick = function(ds, fromCal){
+  window.yrSel=ds; renderYear();
+  if(fromCal && window.matchMedia('(max-width:768px)').matches) document.getElementById('yrDay')?.scrollIntoView({behavior:'smooth', block:'start'});
+};
+window.ymAll=false;
+window.ymToggleAll = function(){ window.ymAll=!window.ymAll; renderYrPanel(); };
 window.yrAdd = function(){ window.dailyDate=yrRefDate(); openModalForDaily(); };
 function yrMarks(ds){
   const evs=[], due=[];
@@ -3196,7 +3219,7 @@ function renderYear(){
         (isVacation(ds)&&!hol)?'vac':'', ds===today?'today':'', ds===window.yrSel&&ds!==today?'sel':''].join(' ');
       const tip=[hol, ...mk.evs.map(t=>t.title), ...mk.due.map(t=>'마감: '+t.title)].filter(Boolean).join(' · ');
       const dots=(mk.evs.length?'<i class="e"></i>':'')+(mk.due.length?'<i class="t"></i>':'');
-      cells+=`<div class="${cls}" onclick="yrPick('${ds}')"${tip?` title="${esc(tip)}"`:''}>${d}${dots?`<span class="yr-dots">${dots}</span>`:''}</div>`;
+      cells+=`<div class="${cls}" onclick="yrPick('${ds}',1)"${tip?` title="${esc(tip)}"`:''}>${d}${dots?`<span class="yr-dots">${dots}</span>`:''}</div>`;
       if(hol) list.push(`<div class="${hk==='event'?'v':'h'}" onclick="yrPick('${ds}')">${m}/${d} ${esc(hol)}</div>`);
       mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(t.title)}</div>`); });
     }
@@ -3293,7 +3316,8 @@ function renderYrDay(){
     <div class="ydp-row">
       <div class="ydp-box">${moonSvg(mo.p)}<div><b>${mo.name}</b>월령 ${Math.round(mo.age)}일</div></div>
       <div class="ydp-box"><span class="ani">${dg.ani[1]}</span><div><b>${dg.txt}일</b>${yg.txt}년 ${yg.ani[0]}띠</div></div>
-    </div>`;
+    </div>
+    <div class="ydp-mini" onclick="this.closest('.yr-day').classList.toggle('open');this.lastChild.textContent=this.closest('.yr-day').classList.contains('open')?' ▲':' ▼'">${sc.em[0]?sc.em[0][0]+' ':''}${isTerm?'오늘은 ':''}${cur.name} · ${mo.name} · ${dg.txt}일<span>${document.getElementById('yrDay').classList.contains('open')?' ▲':' ▼'}</span></div>`;
 }
 function renderYrPanel(){
   renderYrDay();
@@ -3313,12 +3337,13 @@ function renderYrPanel(){
     mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(t.title)}</span>`));
     if(ds===sel) items.push(`<input class="yt-in" id="ymIn" placeholder="${items.length?'+ 일정':'일정 적고 Enter'}" onkeydown="ymKey(event)" onclick="event.stopPropagation()">`);
     const cls=[wd===0||hk==='off'?'sun':wd===6?'sat':'', ds===sel?'sel':'', ds===today?'today':''].join(' ');
-    rows.push(`<tr class="${cls}" onclick="yrPick('${ds}')"><td class="d"><b>${d}</b>${dn[wd]}</td><td class="c${cont?' cont':''}">${items.join('')}</td></tr>`);
+    rows.push(`<tr class="${cls}${items.length||cont?'':' empty'}" onclick="yrPick('${ds}')"><td class="d"><b>${d}</b>${dn[wd]}</td><td class="c${cont?' cont':''}">${items.join('')}</td></tr>`);
   }
   el.innerHTML=`
     <div class="yt-head"><button class="nb" onclick="yrShiftMonth(-1)" title="이전 달">‹</button><b>${m}월 일정</b><button class="nb" onclick="yrShiftMonth(1)" title="다음 달">›</button>
       <button class="btn btn-ghost btn-sm" onclick="yrGoMonth()">월간</button></div>
-    <table class="ym-table">${rows.join('')}</table>
+    <table class="ym-table${window.ymAll?' all':''}">${rows.join('')}</table>
+    <div class="ym-more" onclick="ymToggleAll()">${window.ymAll?'일정 있는 날만 보기':'빈 날도 모두 보기'}</div>
     <div class="yr-btns">
       <button class="btn btn-primary btn-sm" onclick="openDaily('${sel}')">${+sel.slice(5,7)}/${+sel.slice(8)} 일간 열기</button>
       <button class="btn btn-ghost btn-sm" onclick="yrGoWeek()">이 주 보기</button>
