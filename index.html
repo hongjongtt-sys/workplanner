@@ -1429,8 +1429,14 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 .yt-head b{font-family:'Instrument Serif',serif;font-size:22px;font-weight:400}
 .yt-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .yt-table th{background:rgba(255,255,255,.08);color:var(--text-muted);font-size:11px;font-weight:700;padding:5px 6px;text-align:left}
-.yt-table th:first-child,.yt-table td:first-child{width:30px;text-align:center;color:var(--text-dim);font-size:11px}
-.yt-table td{border-bottom:1px solid var(--border);padding:0 6px;height:29px}
+.yt-table th:first-child,.yt-table td:first-child{width:46px;text-align:center;color:var(--text-dim);font-size:11px;white-space:nowrap}
+.yt-table td{vertical-align:middle}
+.yt-cell{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.yt-cell .wk-task{flex:0 1 auto}
+.yt-cell .yt-in{flex:1;min-width:60px;width:auto}
+.yt-lesson{display:inline-block;font-size:11px;color:#bda9ff;background:rgba(155,124,255,.15);border-radius:6px;padding:1px 6px}
+.yt-lesson.ex{color:#6fe3b6;background:rgba(72,217,164,.13)}
+.yt-table td{border-bottom:1px solid var(--border);padding:1px 6px;height:30px}
 .yt-table td .wk-task{padding:0}
 .yt-in{width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;outline:none;padding:4px 0}
 .yt-in::placeholder{color:var(--text-dim)}
@@ -2879,6 +2885,7 @@ window.loadGroup = function(g){
     snap.docs.forEach(d=>{ window.timetables[d.id]=d.data(); });
     if(isActive('timetable')) renderTimetable();
     if(isActive('daily')) renderDailyClass();
+    renderYear();
     homeTouch();
   });
   }
@@ -2920,6 +2927,8 @@ function prioLabel(p){ return {HIGH:'높음',MID:'중간',LOW:'낮음'}[p]||p; }
 function ringColor(v){ return v>=80?'var(--low)':v>=40?'var(--mid)':'var(--accent)'; }
 function isEvent(t){ return t.kind==='event'; }
 // 마감일이 비어 있으면 시작일을 마감일로 본다 (당일 일정은 시작일만 입력)
+// 연간 일정 표에서 시간 칸(slot)에 넣은 일정은 다른 화면에서 '3교시 · 제목'으로
+function slotTitle(t){ const m={am:'조회',pm:'종례',after:'방과후'}; const sl=t&&t.slot; const lab=!sl?'':m[sl]||(/^p\d$/.test(sl)?sl.slice(1)+'교시':''); return lab?lab+' · '+(t.title||''):(t.title||''); }
 function dueOf(t){ return t.deadline||t.start||''; }
 function isOverdue(t){
   if(isEvent(t)) return false;
@@ -3079,7 +3088,7 @@ function renderCalendar(){
         const c=ev?'var(--done)':prioColor(t.priority);
         const doneStyle = (!ev&&(t.status==='done'||t.skipped)) ? 'text-decoration:line-through;opacity:.55;' : '';
         const bold = ev?'font-weight:700;':'';
-        return `<div class="cal-dot" style="background:${c}18;color:${c};${bold}${doneStyle}">${marker}${esc(t.title)}</div>`;
+        return `<div class="cal-dot" style="background:${c}18;color:${c};${bold}${doneStyle}">${marker}${esc(slotTitle(t))}</div>`;
       }).join('')}
       ${dayTasks.length>3?`<div class="cal-more">+${dayTasks.length-3}개 더</div>`:''}
     </div>`;
@@ -3275,45 +3284,55 @@ function renderYrDay(){
 function renderYrPanel(){
   renderYrDay();
   const el=document.getElementById('yrPanel'); if(!el) return;
-  const keep=document.activeElement&&document.activeElement.id==='ytIn' ? document.getElementById('ytIn').value : null;
+  const ae=document.activeElement, keep=ae&&ae.id&&ae.id.startsWith('ytIn_') ? {id:ae.id, v:ae.value} : null;
   const ds=yrRefDate(); const [y,m,d]=ds.split('-').map(Number);
   const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
   const tks=tasksOn(ds).filter(t=>!isEvent(t));
   const j=(window.journals||{})[ds]||{};
+  // 시간 칸: 조회 · 1~7교시 · 종례 · 방과후. 시간표의 내 수업과 보강·대체수업을 미리 채움
+  const lessons=hol?[]:lessonsOn(ds);
+  const extras=(window.extraLessons||[]).filter(l=>l.date===ds);
+  const slotEvs=k=>mk.evs.filter(t=>t.slot===k);
+  const allDay=mk.evs.filter(t=>!t.slot || !YT_SLOTS.some(x=>x.k===t.slot));
+  const evHtml=t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div>`;
   const rows=[];
-  if(hol) rows.push(`<tr class="yt-hol ${hk==='event'?'evt':''}"><td>·</td><td>${hk==='event'?'🏫':'🏖'} ${esc(hol)}</td></tr>`);
-  let no=0;
-  mk.evs.forEach(t=>rows.push(`<tr><td>${++no}</td><td><div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div></td></tr>`));
-  tks.forEach(t=>{ const done=t.status==='done';
-    rows.push(`<tr><td>${++no}</td><td><div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div><span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div></td></tr>`); });
-  rows.push(`<tr><td>${++no}</td><td><input class="yt-in" id="ytIn" placeholder="일정 적고 Enter" onkeydown="ytKey(event)"></td></tr>`);
-  while(no<10) rows.push(`<tr><td>${++no}</td><td onclick="document.getElementById('ytIn').focus()"></td></tr>`);
+  if(hol||allDay.length) rows.push(`<tr class="${hol?'yt-hol '+(hk==='event'?'evt':''):''}"><td>종일</td><td>${hol?`<div>${hk==='event'?'🏫':'🏖'} ${esc(hol)}</div>`:''}${allDay.map(evHtml).join('')}</td></tr>`);
+  YT_SLOTS.forEach(sl=>{
+    const ls=sl.p?lessons.find(l=>l.period===sl.p):null;
+    const ex=sl.p?extras.filter(l=>String(l.period)===String(sl.p)):[];
+    const pre=(ls?`<span class="yt-lesson">${esc(ls.label||'')} ${esc(ls.s||'')}</span>`:'')+ex.map(l=>`<span class="yt-lesson ex">${esc(l.title)}</span>`).join('');
+    rows.push(`<tr><td>${sl.lab}</td><td><div class="yt-cell">${pre}${slotEvs(sl.k).map(evHtml).join('')}<input class="yt-in" id="ytIn_${sl.k}" placeholder="${pre||slotEvs(sl.k).length?'+':'적고 Enter'}" onkeydown="ytKey(event,'${sl.k}')"></div></td></tr>`);
+  });
+  const taskHtml=tks.map(t=>{ const done=t.status==='done';
+    return `<div class="wk-task" onclick="editTask('${t.id}')"><div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div><span class="t ${done?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; }).join('');
   const jl=['morning','closing','content'].map(f=>{
     const tx=(j[f]||'').trim(); if(!tx) return '';
     return `<div class="yr-jl">${{morning:'🌅',closing:'🌇',content:'📝'}[f]} ${esc(tx.replace(/^\s*\[[ xX]?\]\s?/gm,'· '))}</div>`;
   }).join('');
   el.innerHTML=`
     <div class="yt-head"><b>${ds}</b><button class="btn btn-primary btn-sm" onclick="openDaily('${ds}')">일간 열기</button></div>
-    <table class="yt-table"><tr><th>No.</th><th>일정 · 할 일</th></tr>${rows.join('')}</table>
+    <table class="yt-table"><tr><th>시간</th><th>일정</th></tr>${rows.join('')}</table>
+    <div class="yr-sec"><h4>✅ 할 일</h4>${taskHtml||'<div class="empty">없음</div>'}</div>
     ${jl?`<div class="yr-sec"><h4>📝 일간 기록</h4>${jl}</div>`:''}
     <div class="yr-btns">
       <button class="btn btn-ghost btn-sm" onclick="yrGoWeek()">이 주 보기</button>
       <button class="btn btn-ghost btn-sm" onclick="yrAdd()">+ 자세히 추가</button>
     </div>`;
-  if(keep!==null){ const i=document.getElementById('ytIn'); i.value=keep; i.focus(); }
-  if(window.ytFocus){ window.ytFocus=false; document.getElementById('ytIn')?.focus(); }
+  if(keep){ const i=document.getElementById(keep.id); if(i){ i.value=keep.v; i.focus(); } }
+  if(window.ytFocus){ const i=document.getElementById(window.ytFocus); window.ytFocus=null; i?.focus(); }
 }
-// 일정 표 빈 줄에 적고 Enter → 그날 하루짜리 일정(kind:event)으로 저장
-window.ytKey = async function(e){
+const YT_SLOTS=[{k:'am',lab:'조회'},...[1,2,3,4,5,6,7].map(n=>({k:'p'+n,lab:n+'교시',p:n})),{k:'pm',lab:'종례'},{k:'after',lab:'방과후'}];
+// 시간 칸에 적고 Enter → 그날 하루짜리 일정(kind:event, slot:칸)으로 저장. 다른 화면에선 '3교시 · 제목'처럼 보임
+window.ytKey = async function(e, slot){
   if(e.key!=='Enter' || e.isComposing) return;
   e.preventDefault();
   const title=e.target.value.trim(); if(!title) return;
-  const ds=yrRefDate(); e.target.value=''; window.ytFocus=true;
+  const ds=yrRefDate(); e.target.value=''; window.ytFocus=e.target.id;
   const cats=getCats().flatMap(g=>g.items);
   const category=cats.includes('학교 행사')?'학교 행사':cats.includes('기타')?'기타':(cats[0]||'기타');
   try{
     await addDoc(collection(db,COL), {title, kind:'event', priority:'MID', category, start:ds, deadline:ds,
-      status:'event', span:'all', progress:0, alarm:0, assignee:'', note:'', createdAt:serverTimestamp()});
+      status:'event', span:'all', progress:0, alarm:0, assignee:'', note:'', slot, createdAt:serverTimestamp()});
     toast('📌 일정이 추가되었습니다');
   }catch(err){ toast('저장 실패: '+err.message, true); }
 };
@@ -3409,7 +3428,7 @@ function renderWeek(){
       const body = wkLinesHtml(date,s.f,text)+`<input class="wk-add" id="wkadd_${date}_${s.f}" placeholder="${s.add}" onkeydown="wkAddKey(event,'${date}','${s.f}')">`;
       return `<div class="wk-sec"><button class="wk-lab ${s.cls}" onclick="wkStartEdit('${date}','${s.f}')" title="눌러서 이 칸 전체 고치기">${s.lab}</button>${body}</div>`;
     }).join('');
-    const taskHtml = evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(t.title)}</span></div>`).join('')
+    const taskHtml = evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(slotTitle(t))}</span></div>`).join('')
       + tks.map(t=>{ const dn2=t.status==='done';
         return `<div class="wk-task" onclick="editTask('${t.id}')">
           <div class="mini-check ${dn2?'checked':''}" onclick="toggleDone(event,'${t.id}')">${dn2?'✓':''}</div>
@@ -3696,7 +3715,7 @@ function renderDailyTasks(){
     html += events.map(t=>`<div class="dtask" style="background:var(--done-bg);border-color:#ddd6fe" onclick="editTask('${t.id}')">
       <div style="flex-shrink:0;font-size:15px;margin-top:1px">📌</div>
       <div style="flex:1;min-width:0">
-        <div class="dtask-title" style="font-weight:600">${esc(t.title)}</div>
+        <div class="dtask-title" style="font-weight:600">${esc(slotTitle(t))}</div>
         <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
           <span class="badge badge-event">일정</span>
           <span class="badge badge-cat">${esc(t.category||'')}</span>
@@ -6894,7 +6913,7 @@ window.renderHome = function(){
   te.innerHTML = all.length ? [
     ...events.map(t=>`<div class="hrow" onclick="editTask('${t.id}')">
       <span class="hpill hp-event">일정</span>
-      <span class="hrow-title">${esc(t.title)}</span></div>`),
+      <span class="hrow-title">${esc(slotTitle(t))}</span></div>`),
     ...tasks.map(t=>{
       const done=t.status==='done';
       return `<div class="hrow ${done?'done':''}" onclick="editTask('${t.id}')">
