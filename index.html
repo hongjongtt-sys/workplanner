@@ -403,6 +403,12 @@ body.home-mode .content{padding:0;overflow:visible}
 .hlink{font-size:11px;color:var(--hdim);background:var(--hcard2);border:1px solid var(--hline);
   border-radius:11px;padding:4px 11px;cursor:pointer;transition:all .15s}
 .hlink:hover{border-color:var(--hac);color:var(--hac)}
+.hlink-folder{color:var(--htext,#e8ecf5);font-weight:600}
+.hlink-folder b{font-weight:500;opacity:.6;margin-left:3px}
+.hlink-folder.open{border-color:var(--hac);color:var(--hac);background:rgba(111,157,255,.12)}
+.hlink-sub{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;padding:7px 8px;margin-top:-1px;
+  border:1px dashed var(--hline);border-radius:11px;background:rgba(255,255,255,.025)}
+.hlink-sub .hlink{font-size:10.5px}
 
 /* 목록 */
 .hlist{display:flex;flex-direction:column;gap:7px;max-height:208px;overflow-y:auto;padding-right:2px}
@@ -766,6 +772,26 @@ body.dark-ui .mr-row.mr-pink td{background:rgba(244,114,182,.17)!important}
 .link-move:disabled{opacity:.25;cursor:default;color:var(--text-dim)}
 .side-link{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:12px;margin-bottom:5px;cursor:pointer;transition:all .15s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-link:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
+.side-folder{font-weight:600}
+.side-folder .sf-n{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--text-dim)}
+.side-folder .sf-arrow{font-size:9px;color:var(--text-dim);transition:transform .15s}
+.side-folder.open .sf-arrow{transform:rotate(90deg)}
+.side-sub{margin:-2px 0 6px 12px;padding-left:8px;border-left:2px solid var(--border)}
+.side-sub .side-link{font-size:11.5px;padding:6px 9px}
+.link-folder{background:var(--surface);font-weight:600}
+.link-folder .link-name{font-weight:700}
+.link-cnt{font-size:11px;font-weight:500;color:var(--text-dim);margin-left:4px}
+.link-children{display:flex;flex-direction:column;gap:5px;margin:-1px 0 2px 16px;padding-left:9px;border-left:2px solid var(--border)}
+.link-children .link-item{padding:7px 10px;font-size:12px}
+.link-empty{font-size:11px;color:var(--text-dim);padding:4px 2px}
+.link-item[draggable=true]{cursor:grab}
+.link-item.dragging{opacity:.35}
+.link-item.drop-before{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent),0 -4px 10px -4px var(--accent)}
+.link-item.drop-into,.link-children.drop-into{border-color:var(--accent);background:var(--accent-light);outline:2px dashed var(--accent);outline-offset:1px}
+.link-dropout{display:none;font-size:11.5px;color:var(--text-dim);text-align:center;padding:10px;border:1px dashed var(--border);border-radius:9px}
+.link-list.dnd-on .link-dropout{display:block}
+.link-dropout.drop-into{color:var(--accent);border-color:var(--accent);background:var(--accent-light)}
+.link-mvsel{font-size:11.5px;padding:3px 4px;border-radius:6px;border:1px solid var(--accent);background:var(--surface);color:var(--text);max-width:130px}
 
 /* SIDEBAR */
 .sidebar-section{margin-bottom:22px}
@@ -2137,11 +2163,14 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="modal-title">🔗 바로가기</div>
       <button class="modal-close" onclick="closeLinksModal()">✕</button>
     </div>
+    <div style="font-size:11.5px;color:var(--text-dim);margin:-4px 0 10px">바로가기를 끌어서 폴더에 넣거나 순서를 바꿀 수 있어요 (폰은 📁·↑↓ 버튼)</div>
     <div class="link-list" id="linkList" style="margin-bottom:16px"></div>
     <div style="border-top:1px solid var(--border);padding-top:14px">
       <div class="form-group"><label class="form-label">이름</label><input type="text" class="form-input" id="lName" placeholder="예: 출석 마감 확인"></div>
       <div class="form-group"><label class="form-label">주소 (URL)</label><input type="text" class="form-input" id="lUrl" placeholder="https://..."></div>
+      <div class="form-group"><label class="form-label">넣을 폴더</label><select class="form-input" id="lFolder"></select></div>
       <button class="btn btn-primary" style="width:100%" onclick="addLink()">+ 바로가기 추가</button>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="addLinkFolder()">📁 새 폴더 만들기</button>
     </div>
   </div>
 </div>
@@ -6987,8 +7016,12 @@ window.renderHome = function(){
   }).join('') : `<div class="hempty">${hol?esc(hol):isVacation(today)?'방학 중':'오늘 수업이 없습니다'}</div>`;
 
   // 바로가기
-  document.getElementById('hLinks').innerHTML =
-    window.quickLinks.map(l=>`<span class="hlink" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</span>`).join('');
+  document.getElementById('hLinks').innerHTML = linkTree().map(it=>{
+    if(!it.folder) return `<span class="hlink" onclick="openLink('${jsStr(it.url)}')">🔗 ${esc(it.name)}</span>`;
+    const open=linkFoldOpen('h',it.id);
+    return `<span class="hlink hlink-folder${open?' open':''}" onclick="toggleLinkFold('h','${it.id}')">📁 ${esc(it.name)}<b>${it.kids.length}</b></span>`
+      + (open?`<div class="hlink-sub">${it.kids.length?it.kids.map(l=>`<span class="hlink" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</span>`).join(''):'<span style="font-size:10.5px;color:var(--hmute)">빈 폴더</span>'}</div>`:'');
+  }).join('');
 
   // 목표 한 줄
   renderHomeGoal();
@@ -7493,26 +7526,132 @@ window.deleteRoutine = async function(id){
 };
 
 // ── LINKS ────────────────────────────────────────────
+// 폴더: 같은 quickLinks 컬렉션에 {type:'folder', name, order} 문서. 바로가기는 folder 칸에 폴더 id(없거나 ''이면 폴더 밖).
+// 예전 바로가기는 folder 칸이 없으므로 그대로 폴더 밖에 보인다. 폴더가 지워졌으면 그 안 바로가기도 밖에 보인다.
+const isFolder=l=>l.type==='folder';
+const byOrder=(a,b)=>(Number(a.order)||0)-(Number(b.order)||0);
+function linkTree(){
+  const all=window.quickLinks||[];
+  const fids=new Set(all.filter(isFolder).map(f=>f.id));
+  return all.filter(l=>isFolder(l)||!fids.has(l.folder||'')).slice().sort(byOrder)
+    .map(l=>isFolder(l)?{...l,folder:true,kids:all.filter(k=>!isFolder(k)&&k.folder===l.id).sort(byOrder)}:{...l,folder:false});
+}
+window.linkTree=linkTree;
+function linkFoldOpen(w,id){ try{ return (JSON.parse(localStorage.getItem('wf_linkFold')||'{}')[w]||[]).includes(id); }catch(e){ return false; } }
+window.toggleLinkFold=function(w,id){
+  let o={}; try{ o=JSON.parse(localStorage.getItem('wf_linkFold')||'{}'); }catch(e){}
+  const a=o[w]||[]; o[w]=a.includes(id)?a.filter(x=>x!==id):[...a,id];
+  try{ localStorage.setItem('wf_linkFold',JSON.stringify(o)); }catch(e){}
+  renderLinks(); homeTouch();
+};
 function renderLinks(){
+  const tree=linkTree();
   const side=document.getElementById('sideLinks');
   if(side){
-    side.innerHTML = window.quickLinks.length
-      ? window.quickLinks.map(l=>`<div class="side-link" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</div>`).join('')
+    side.innerHTML = tree.length
+      ? tree.map(it=>{
+          if(!it.folder) return `<div class="side-link" onclick="openLink('${jsStr(it.url)}')">🔗 ${esc(it.name)}</div>`;
+          const open=linkFoldOpen('s',it.id);
+          return `<div class="side-link side-folder${open?' open':''}" onclick="toggleLinkFold('s','${it.id}')"><span class="sf-arrow">▶</span>📁 ${esc(it.name)}<span class="sf-n">${it.kids.length}</span></div>`
+            + (open?`<div class="side-sub">${it.kids.map(l=>`<div class="side-link" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</div>`).join('')||'<div class="link-empty">빈 폴더</div>'}</div>`:'');
+        }).join('')
       : `<div style="font-size:11px;color:var(--text-dim)">⚙ 를 눌러 자주 쓰는 사이트를 등록하세요</div>`;
+  }
+  const sel=document.getElementById('lFolder');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML=`<option value="">폴더 없이 (맨 바깥)</option>`+tree.filter(t=>t.folder).map(f=>`<option value="${f.id}">📁 ${esc(f.name)}</option>`).join('');
+    if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
   }
   const list=document.getElementById('linkList');
   if(list){
-    list.innerHTML = window.quickLinks.length
-      ? window.quickLinks.map((l,i,a)=>`<div class="link-item">
+    const folders=tree.filter(t=>t.folder);
+    const linkRow=(l,i,a,par)=>`<div class="link-item" draggable="true" data-lid="${l.id}" data-par="${par}">
           <span class="link-name" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</span>
-          <button class="link-del link-move" title="위로" onclick="moveLink(${i},-1)" ${i===0?'disabled':''}>↑</button>
-          <button class="link-del link-move" title="아래로" onclick="moveLink(${i},1)" ${i===a.length-1?'disabled':''}>↓</button>
-          <button class="link-del" onclick="editLink('${l.id}','${jsStr(l.name)}','${jsStr(l.url)}')">✏️</button>
-          <button class="link-del" onclick="deleteLink('${l.id}')">✕</button>
-        </div>`).join('')
+          <button class="link-del link-move" title="위로" onclick="moveLink('${par}',${i},-1)" ${i===0?'disabled':''}>↑</button>
+          <button class="link-del link-move" title="아래로" onclick="moveLink('${par}',${i},1)" ${i===a.length-1?'disabled':''}>↓</button>
+          ${!folders.length?'':window.linkMoving===l.id
+            ?`<select class="link-mvsel" onchange="moveLinkToFolder('${l.id}',this.value)" onblur="setTimeout(()=>{if(window.linkMoving==='${l.id}'){window.linkMoving=null;renderLinks();}},150)">
+                <option value="${esc(l.folder||'')}" selected>옮길 곳…</option>
+                ${(l.folder?[`<option value="">폴더 밖으로</option>`]:[]).concat(folders.filter(f=>f.id!==l.folder).map(f=>`<option value="${f.id}">📁 ${esc(f.name)}</option>`)).join('')}
+              </select>`
+            :`<button class="link-del" title="폴더로 옮기기" onclick="window.linkMoving='${l.id}';renderLinks();setTimeout(()=>{const s=document.querySelector('.link-mvsel');if(s){s.focus();try{s.showPicker()}catch(e){}}},0)">📁</button>`}
+          <button class="link-del" title="수정" onclick="editLink('${l.id}','${jsStr(l.name)}','${jsStr(l.url)}')">✏️</button>
+          <button class="link-del" title="삭제" onclick="deleteLink('${l.id}')">✕</button>
+        </div>`;
+    list.innerHTML = tree.length
+      ? tree.map((it,i,a)=>{
+          if(!it.folder) return linkRow(it,i,a,'');
+          return `<div class="link-item link-folder" draggable="true" data-lid="${it.id}" data-par="" data-fid="${it.id}">
+            <span class="link-name" onclick="toggleLinkFold('m','${it.id}')">${linkFoldOpen('m',it.id)?'📂':'📁'} ${esc(it.name)}<span class="link-cnt">${it.kids.length}개</span></span>
+            <button class="link-del link-move" title="위로" onclick="moveLink('',${i},-1)" ${i===0?'disabled':''}>↑</button>
+            <button class="link-del link-move" title="아래로" onclick="moveLink('',${i},1)" ${i===a.length-1?'disabled':''}>↓</button>
+            <button class="link-del" title="폴더 이름 바꾸기" onclick="renameLinkFolder('${it.id}')">✏️</button>
+            <button class="link-del" title="폴더 삭제(안의 바로가기는 밖으로)" onclick="deleteLinkFolder('${it.id}')">✕</button>
+          </div>`
+          + (linkFoldOpen('m',it.id)?`<div class="link-children" data-fid="${it.id}">${it.kids.length?it.kids.map((l,k,b)=>linkRow(l,k,b,it.id)).join(''):'<div class="link-empty">비어 있음 · 바로가기의 📁 버튼으로 넣거나, 아래에서 이 폴더를 골라 추가하세요</div>'}</div>`:'');
+        }).join('') + `<div class="link-dropout" data-out="1">여기에 놓으면 폴더 밖 맨 아래로</div>`
       : `<div style="font-size:12px;color:var(--text-dim);text-align:center;padding:10px">등록된 바로가기가 없습니다</div>`;
+    bindLinkDrag(list);
   }
 }
+// ── 끌어서 옮기기 (설정 창) ──
+// 바로가기를 폴더 줄에 놓으면 그 폴더 맨 아래로, 다른 바로가기에 놓으면 그 앞으로(그 바로가기가 있는 폴더로),
+// 맨 아래 칸에 놓으면 폴더 밖 맨 아래로. 폴더는 맨 바깥에서만 순서를 바꾼다.
+function bindLinkDrag(list){
+  if(list.__dnd) return; list.__dnd=true;
+  let dragId=null;
+  const clear=()=>list.querySelectorAll('.drop-into,.drop-before').forEach(e=>e.classList.remove('drop-into','drop-before'));
+  const target=e=>{
+    const it=e.target.closest('.link-item,.link-dropout,.link-children'); if(!it||!dragId) return null;
+    const dragF=isFolder(window.quickLinks.find(l=>l.id===dragId)||{});
+    if(it.classList.contains('link-dropout')) return {el:it,cls:'drop-into',par:'',before:null};
+    if(it.classList.contains('link-children')) return dragF?null:{el:it,cls:'drop-into',par:it.dataset.fid,before:null};
+    if(it.dataset.lid===dragId) return null;
+    if(it.dataset.fid){
+      // 폴더 줄: 위쪽 1/3은 '앞으로', 나머지는 '안으로'(바로가기만)
+      const r=it.getBoundingClientRect();
+      if(dragF||e.clientY<r.top+r.height/3) return {el:it,cls:'drop-before',par:'',before:it.dataset.lid};
+      return {el:it,cls:'drop-into',par:it.dataset.fid,before:null};
+    }
+    if(dragF&&it.dataset.par) return null;           // 폴더를 폴더 안에 넣지 않음
+    return {el:it,cls:'drop-before',par:it.dataset.par,before:it.dataset.lid};
+  };
+  list.addEventListener('dragstart',e=>{
+    const it=e.target.closest('.link-item[data-lid]'); if(!it) return;
+    dragId=it.dataset.lid; e.dataTransfer.effectAllowed='move';
+    try{ e.dataTransfer.setData('text/plain',dragId); }catch(_){}
+    setTimeout(()=>{ it.classList.add('dragging'); list.classList.add('dnd-on'); },0);
+  });
+  list.addEventListener('dragover',e=>{ const t=target(e); clear(); if(!t) return; e.preventDefault(); e.dataTransfer.dropEffect='move'; t.el.classList.add(t.cls); });
+  list.addEventListener('dragleave',e=>{ if(!list.contains(e.relatedTarget)) clear(); });
+  list.addEventListener('drop',e=>{ const t=target(e); clear(); if(!t) return; e.preventDefault(); const id=dragId; dragId=null; placeLink(id,t.par,t.before); });
+  list.addEventListener('dragend',()=>{ dragId=null; clear(); list.classList.remove('dnd-on'); list.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging')); });
+}
+// id를 par('' = 맨 바깥) 줄의 before 앞(없으면 맨 끝)에 놓고, 그 줄 순서를 0,1,2…로 다시 매겨 한 번에 저장
+window.placeLink = async function(id, par, before){
+  const l=window.quickLinks.find(x=>x.id===id); if(!l) return;
+  if(isFolder(l)) par='';
+  const tree=linkTree();
+  const row=(par?((tree.find(t=>t.id===par)||{}).kids||[]):tree).filter(x=>x.id!==id);
+  let k=before?row.findIndex(x=>x.id===before):-1; if(k<0) k=row.length;
+  row.splice(k,0,l);
+  const same=(l.folder||'')===par||isFolder(l);
+  const before0=window.quickLinks;
+  const ord=new Map(row.map((x,i)=>[x.id,i]));
+  window.quickLinks=before0.map(x=>ord.has(x.id)?{...x,order:ord.get(x.id),...(x.id===id&&!isFolder(x)?{folder:par}:{})}:x).sort(byOrder);
+  if(par&&!linkFoldOpen('m',par)) toggleLinkFold('m',par); else { renderLinks(); homeTouch(); }
+  try{
+    const b=writeBatch(db);
+    row.forEach((x,i)=>b.update(doc(db,LINK_COL,x.id), x.id===id&&!isFolder(x)?{order:i,folder:par}:{order:i}));
+    await b.commit();
+    if(!same){ const f=window.quickLinks.find(x=>x.id===par); toast(par?`📁 '${f?f.name:''}' 폴더로 옮겼습니다`:'폴더 밖으로 옮겼습니다'); }
+  }catch(e){
+    window.quickLinks=before0; renderLinks();
+    toast('옮기기 실패: '+e.message, true);
+  }
+};
+window.renderLinks=renderLinks;
 window.openLink = function(url){ window.open(url,'_blank','noopener'); };
 window.openLinksModal = function(){ document.getElementById('linksOverlay').classList.add('open'); renderLinks(); };
 window.closeLinksModal = function(){ document.getElementById('linksOverlay').classList.remove('open'); };
@@ -8056,8 +8195,10 @@ window.addLink = async function(){
   if(!name||!url){ toast('이름과 주소를 모두 입력하세요', true); return; }
   if(!/^https?:\/\//i.test(url)) url='https://'+url;
   try{
-    const nextOrder=window.quickLinks.reduce((m,l)=>Math.max(m,Number(l.order)||0),-1)+1;
-    await addDoc(collection(db,LINK_COL), {name, url, order:nextOrder});
+    const fsel=document.getElementById('lFolder'); const folder=fsel?fsel.value:'';
+    const data={name, url, order:nextLinkOrder(folder)};
+    if(folder) data.folder=folder;
+    await addDoc(collection(db,LINK_COL), data);
     document.getElementById('lName').value='';
     document.getElementById('lUrl').value='';
     toast('✅ 바로가기가 추가되었습니다');
@@ -8071,22 +8212,67 @@ window.editLink = async function(id, name, url){
   try{ await updateDoc(doc(db,LINK_COL,id), {name:n.trim(), url:u.trim()}); toast('✏️ 수정되었습니다'); }
   catch(e){ toast('수정 실패: '+e.message, true); }
 };
-// 순서 바꾸기: 화면에서 먼저 바꾸고, 모든 바로가기의 order를 0,1,2…로 다시 매겨 한 번에 저장
-window.moveLink = async function(i, d){
-  const arr=window.quickLinks.slice(), j=i+d;
+// 같은 줄(맨 바깥 또는 한 폴더 안)의 순서 다음 번호
+function nextLinkOrder(par){
+  const sib=par?window.quickLinks.filter(l=>!isFolder(l)&&l.folder===par):linkTree();
+  return sib.reduce((m,l)=>Math.max(m,Number(l.order)||0),-1)+1;
+}
+// 순서 바꾸기: par=''면 맨 바깥(폴더+폴더 밖 바로가기), 아니면 그 폴더 안. 그 줄만 0,1,2…로 다시 매겨 한 번에 저장
+window.moveLink = async function(par, i, d){
+  const tree=linkTree();
+  const arr=(par?((tree.find(t=>t.id===par)||{}).kids||[]):tree).slice(), j=i+d;
   if(j<0||j>=arr.length) return;
   [arr[i],arr[j]]=[arr[j],arr[i]];
   const before=window.quickLinks;
-  window.quickLinks=arr.map((l,k)=>({...l,order:k}));
+  const ord=new Map(arr.map((l,k)=>[l.id,k]));
+  window.quickLinks=before.map(l=>ord.has(l.id)?{...l,order:ord.get(l.id)}:l).sort(byOrder);
   renderLinks(); homeTouch();
   try{
     const b=writeBatch(db);
-    window.quickLinks.forEach((l,k)=>b.update(doc(db,LINK_COL,l.id),{order:k}));
+    arr.forEach((l,k)=>b.update(doc(db,LINK_COL,l.id),{order:k}));
     await b.commit();
   }catch(e){
     window.quickLinks=before; renderLinks();
     toast('순서 저장 실패: '+e.message, true);
   }
+};
+window.addLinkFolder = async function(){
+  const n=prompt('새 폴더 이름 (예: 방탈출)',''); if(n===null||!n.trim()) return;
+  try{
+    const ref=await addDoc(collection(db,LINK_COL), {type:'folder', name:n.trim(), order:nextLinkOrder('')});
+    if(ref&&ref.id&&!linkFoldOpen('m',ref.id)) toggleLinkFold('m',ref.id);
+    toast('📁 폴더를 만들었습니다');
+  }catch(e){ toast('폴더 만들기 실패: '+e.message, true); }
+};
+window.renameLinkFolder = async function(id){
+  const f=window.quickLinks.find(l=>l.id===id); if(!f) return;
+  const n=prompt('폴더 이름', f.name||''); if(n===null||!n.trim()) return;
+  try{ await updateDoc(doc(db,LINK_COL,id), {name:n.trim()}); toast('✏️ 수정되었습니다'); }
+  catch(e){ toast('수정 실패: '+e.message, true); }
+};
+// 폴더만 지우고, 안의 바로가기는 지우지 않고 맨 바깥 끝으로 꺼낸다
+window.deleteLinkFolder = async function(id){
+  const f=window.quickLinks.find(l=>l.id===id); if(!f) return;
+  const kids=window.quickLinks.filter(l=>!isFolder(l)&&l.folder===id).sort(byOrder);
+  if(!confirm(`'${f.name}' 폴더를 삭제할까요?`+(kids.length?`\n안의 바로가기 ${kids.length}개는 지워지지 않고 폴더 밖으로 나옵니다.`:''))) return;
+  try{
+    let o=nextLinkOrder('');
+    const b=writeBatch(db);
+    kids.forEach(l=>b.update(doc(db,LINK_COL,l.id),{folder:'',order:o++}));
+    b.delete(doc(db,LINK_COL,id));
+    await b.commit(); toast('🗑️ 폴더를 삭제했습니다');
+  }catch(e){ toast('삭제 실패: '+e.message, true); }
+};
+window.moveLinkToFolder = async function(id, to){
+  window.linkMoving=null;
+  const l=window.quickLinks.find(x=>x.id===id);
+  if(!l||(l.folder||'')===to){ renderLinks(); return; }
+  const f=window.quickLinks.find(x=>x.id===to);
+  try{
+    await updateDoc(doc(db,LINK_COL,id), {folder:to, order:nextLinkOrder(to)});
+    if(to&&!linkFoldOpen('m',to)) toggleLinkFold('m',to); else renderLinks();
+    toast(to?`📁 '${f?f.name:''}' 폴더로 옮겼습니다`:'폴더 밖으로 옮겼습니다');
+  }catch(e){ renderLinks(); toast('옮기기 실패: '+e.message, true); }
 };
 window.deleteLink = async function(id){
   if(!confirm('이 바로가기를 삭제할까요?')) return;
