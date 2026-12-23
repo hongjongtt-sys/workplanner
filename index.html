@@ -749,7 +749,7 @@ body.dark-ui .mr-row.mr-pink td{background:rgba(244,114,182,.17)!important}
   padding:1px 7px;flex-shrink:0;white-space:nowrap}
 .btn-linklike{background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;font-family:'Pretendard',sans-serif;padding:2px 0}
 .btn-linklike:hover{text-decoration:underline}
-.class-add-form{padding:10px 12px;border-top:1px solid var(--border);display:grid;grid-template-columns:126px 1fr auto;gap:6px;align-items:center;background:var(--bg)}
+.class-add-form{padding:10px 12px;border-top:1px solid var(--border);display:grid;grid-template-columns:126px 1fr auto 1fr auto;gap:6px;align-items:center;background:var(--bg)}
 .class-log-item{display:grid;grid-template-columns:82px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:4px;background:var(--surface2);border:1px solid var(--border);font-size:12px}
 .lesson-row.nonprog{background:var(--bg);border-style:dashed}
 .lesson-row.saved{background:var(--low-bg);border-color:#bbf7d0}
@@ -758,6 +758,13 @@ body.dark-ui .mr-row.mr-pink td{background:rgba(244,114,182,.17)!important}
 .lesson-label small{display:block;font-weight:400;color:var(--text-muted);font-size:10px}
 .lesson-row input{border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;font-family:'Pretendard',sans-serif;background:var(--surface);outline:none;width:100%;color:var(--text)}
 .lesson-row input:focus{border-color:var(--accent)}
+.ls-range{min-width:0}
+.ls-io{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;align-items:center}
+.ls-io span{color:var(--text-dim);font-weight:700}
+.ls-prev{font-size:10.5px;color:var(--text-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsn-io{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.lsn-io span{color:var(--text-dim);font-weight:700}
+@media (max-width:768px){ .lesson-row:not(.nonprog){grid-template-columns:44px 1fr auto} .lesson-row:not(.nonprog) .ls-range{grid-column:1/-1;order:3} }
 
 /* LINKS */
 .link-list{display:flex;flex-direction:column;gap:6px}
@@ -875,7 +882,9 @@ body.dark-ui .mr-row.mr-pink td{background:rgba(244,114,182,.17)!important}
   header{padding:0 14px}
   .header-right .btn{display:none}
   .form-row{grid-template-columns:1fr}
-  .class-add-form{grid-template-columns:1fr 1fr}
+  .class-add-form{grid-template-columns:1fr auto 1fr}
+  .class-add-form input[type=date]{grid-column:1/-1}
+  .class-add-form .btn{grid-column:1/-1}
   .extra-row{grid-template-columns:60px 1fr}
 }
 /* ══════════════════════════════════════════════════════
@@ -2444,9 +2453,13 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <button class="modal-close" onclick="closeLsnModal()">✕</button>
     </div>
     <div class="form-group">
-      <label class="form-label">진도 내용</label>
-      <input type="text" class="form-input" id="lsnInput" placeholder="예: 3단원 순열과 조합 p.72~78"
-        onkeydown="if(event.key==='Enter')saveLsnQuick()">
+      <label class="form-label">진도 (시작 ~ 끝)</label>
+      <div class="lsn-io">
+        <input type="text" class="form-input" id="lsnInput" placeholder="시작 (예: p.72)" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveLsnQuick()">
+        <span>~</span>
+        <input type="text" class="form-input" id="lsnInputTo" placeholder="끝 (예: p.78)" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveLsnQuick()">
+      </div>
+      <div id="lsnPrev" style="font-size:11px;color:var(--text-dim);margin-top:6px"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-danger" id="lsnDeleteBtn" onclick="deleteLsnQuick()" style="display:none">삭제</button>
@@ -3801,6 +3814,32 @@ function renderDailyTasks(){
   el.innerHTML=html;
 }
 
+// 진도 시작 ~ 끝 (새 필드 from·to, 예전 화면과 맞도록 unit에는 '시작 ~ 끝'을 같이 저장)
+function lsJoin(f,t){ f=(f||'').trim(); t=(t||'').trim(); return f&&t ? `${f} ~ ${t}` : (f||t); }
+function lsParts(log){
+  if(!log) return {f:'',t:''};
+  if(log.from!=null || log.to!=null) return {f:log.from||'', t:log.to||''};
+  return {f:[log.unit,log.page].filter(Boolean).join(' '), t:''};   // 예전 기록은 한 줄 그대로 시작 칸에
+}
+// 그 반의 바로 앞 기록 (이 날 이 교시보다 앞선 것 중 가장 늦은 것)
+function lsPrev(classId, date, period){
+  if(!classId) return null;
+  const key=l=>l.date+'_'+String(parseInt(l.period)||0).padStart(2,'0');
+  const me=date+'_'+String(parseInt(period)||0).padStart(2,'0');
+  let best=null;
+  for(const l of window.classLogs){
+    if(l.classId!==classId) continue;
+    const k=key(l); if(k>=me) continue;
+    if(!best || k>key(best)) best=l;
+  }
+  return best;
+}
+function lsPrevHint(prev){
+  if(!prev) return '';
+  const [,m,d]=prev.date.split('-').map(Number);
+  const txt=prev.to ? prev.to : [prev.unit,prev.page].filter(Boolean).join(' ');
+  return `${m}/${d} ${prev.to?'끝':'진도'}: ${txt}`;
+}
 function findClassIdByName(name){
   if(!name) return null;
   const c=window.classRooms.find(c=>(c.name||'').replace(/\s/g,'')===name.replace(/\s/g,''));
@@ -3845,11 +3884,15 @@ function renderDailyClass(){
       const log = logs.find(l=>String(l.period)===String(ls.period)) ||
                   (cid?logs.find(l=>l.classId===cid&&!l.period):null);
       const saved=!!log;
-      const val = log ? [log.unit, log.page].filter(Boolean).join(' ') : '';
+      const pt=lsParts(log), prev=lsPrev(cid, window.dailyDate, ls.period);
+      const fVal = saved ? pt.f : (prev&&prev.to ? prev.to : '');
       return `<div class="lesson-row ${saved?'saved':''}">
         <div class="lesson-period">${ls.period}교시</div>
         <div class="lesson-label">${esc(ls.label||'—')}<small>${esc(ls.s||'')}</small></div>
-        <input type="text" id="ls_u_${ls.period}" placeholder="진도 내용 (예: 3단원 순열과 조합 p.72~78)" value="${esc(val)}" onkeydown="lessonKey(event,this)">
+        <div class="ls-range">
+          <div class="ls-io"><input type="text" id="ls_f_${ls.period}" placeholder="시작 (예: p.72)" value="${esc(fVal)}" onkeydown="lessonKey(event,this)"><span>~</span><input type="text" id="ls_t_${ls.period}" placeholder="끝 (예: p.78)" value="${esc(pt.t)}" onkeydown="lessonKey(event,this)"></div>
+          ${prev?`<div class="ls-prev">↳ 지난 시간 ${esc(lsPrevHint(prev))}${!saved&&prev.to?' · 시작 칸에 넣어 둠':''}</div>`:''}
+        </div>
         ${saved
           ? `<button class="btn btn-ghost btn-sm" style="white-space:nowrap" onclick="saveLesson('${ls.period}','${jsStr(ls.label)}','${log.id}')">수정</button>`
           : `<button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="saveLesson('${ls.period}','${jsStr(ls.label)}','')">기록</button>`}
@@ -3951,11 +3994,12 @@ window.lessonKey = function(e, el){
     // 한글 입력 중에는 Enter가 두 번 들어올 수 있어 한 번만 저장되게 막음
     if(el._lsBusy) return;
     el._lsBusy=true; setTimeout(()=>{ el._lsBusy=false; },800);
-    setTimeout(()=>el.nextElementSibling?.click(),0);
+    setTimeout(()=>el.closest('.lesson-row')?.querySelector('button')?.click(),0);
   }
 };
 window.saveLesson = async function(period, label, logId){
-  const unit=document.getElementById(`ls_u_${period}`).value.trim();
+  const from=document.getElementById(`ls_f_${period}`).value.trim(), to=document.getElementById(`ls_t_${period}`).value.trim();
+  const unit=lsJoin(from,to);
   if(!unit){ toast('진도 내용을 입력하세요', true); return; }
   let classId=findClassIdByName(label);
   try{
@@ -3965,11 +4009,11 @@ window.saveLesson = async function(period, label, logId){
       toast(`'${label}' 반이 자동 등록되었습니다`);
     }
     if(logId){
-      await updateDoc(doc(db,CLASS_LOG_COL,logId), {unit, page:'', classId:classId||null, period:String(period)});
+      await updateDoc(doc(db,CLASS_LOG_COL,logId), {unit, from, to, page:'', classId:classId||null, period:String(period)});
       toast('✏️ 수정되었습니다');
     } else {
       await addDoc(collection(db,CLASS_LOG_COL), {
-        classId:classId||null, date:window.dailyDate, unit, page:'',
+        classId:classId||null, date:window.dailyDate, unit, from, to, page:'',
         period:String(period), createdAt:serverTimestamp()
       });
       toast('✅ 진도가 기록되었습니다');
@@ -4540,17 +4584,20 @@ function renderClass(){
         <div class="panel-head"><span>📖 진도 기록</span><span style="font-size:10px;color:var(--text-muted);font-weight:500">총 ${logs.length}차시</span></div>
         <div class="class-add-form">
           <input type="date" class="form-input" id="logDate_${cls.id}" style="padding:6px 8px;font-size:12px" value="${getTodayStr()}">
-          <input type="text" class="form-input" id="logUnit_${cls.id}" style="padding:6px 8px;font-size:12px" placeholder="진도 내용">
+          <input type="text" class="form-input" id="logUnit_${cls.id}" style="padding:6px 8px;font-size:12px" placeholder="시작" value="${esc(logs[0]&&logs[0].to||'')}">
+          <span style="color:var(--text-dim);font-weight:700">~</span>
+          <input type="text" class="form-input" id="logTo_${cls.id}" style="padding:6px 8px;font-size:12px" placeholder="끝">
           <button class="btn btn-primary btn-sm" style="white-space:nowrap" onclick="addClassLog('${cls.id}')">추가</button>
         </div>
         <div class="class-log-list">
           ${logs.length?logs.map(l=>{
             const val=[l.unit,l.page].filter(Boolean).join(' ');
+            const shown = (l.from||l.to) ? `${esc(l.from||'')}${l.from&&l.to?' <span style="color:var(--text-dim)">~</span> ':''}<b>${esc(l.to||'')}</b>` : esc(val);
             return `<div class="class-log-item">
               <div class="class-log-date" style="cursor:pointer;text-decoration:underline" onclick="openDaily('${l.date}')">${l.date}</div>
-              <div class="class-log-unit">${esc(val)}</div>
+              <div class="class-log-unit">${shown}</div>
               <div style="display:flex;gap:4px">
-                <button class="class-log-del" onclick="editClassLog('${l.id}','${l.date}','${jsStr(val)}')">✏️</button>
+                <button class="class-log-del" onclick="editClassLog('${l.id}','${l.date}')">✏️</button>
                 <button class="class-log-del" onclick="deleteClassLog('${l.id}')">✕</button>
               </div>
             </div>`;
@@ -4572,19 +4619,23 @@ window.autoSaveClassMemo = function(classId){
 };
 window.addClassLog = async function(classId){
   const date=document.getElementById(`logDate_${classId}`).value;
-  const unit=document.getElementById(`logUnit_${classId}`).value.trim();
+  const from=document.getElementById(`logUnit_${classId}`).value.trim(), to=(document.getElementById(`logTo_${classId}`)?.value||'').trim();
+  const unit=lsJoin(from,to);
   if(!date||!unit){ toast('날짜와 진도 내용을 입력하세요', true); return; }
   try{
-    await addDoc(collection(db,CLASS_LOG_COL), {classId, date, unit, page:'', createdAt:serverTimestamp()});
-    document.getElementById(`logUnit_${classId}`).value='';
+    await addDoc(collection(db,CLASS_LOG_COL), {classId, date, unit, from, to, page:'', createdAt:serverTimestamp()});
+    document.getElementById(`logUnit_${classId}`).value=to; const tEl=document.getElementById(`logTo_${classId}`); if(tEl) tEl.value='';
     toast('✅ 진도가 기록되었습니다');
   }catch(e){ toast('저장 실패: '+e.message, true); }
 };
-window.editClassLog = async function(id, date, unit){
+window.editClassLog = async function(id, date){
+  const log=window.classLogs.find(l=>l.id===id), pt=lsParts(log);
   const nd=prompt('날짜', date); if(nd===null) return;
-  const nu=prompt('진도 내용', unit); if(nu===null) return;
-  if(!nd||!nu.trim()){ toast('날짜와 진도 내용을 입력하세요', true); return; }
-  try{ await updateDoc(doc(db,CLASS_LOG_COL,id), {date:nd, unit:nu.trim(), page:''}); toast('✏️ 수정되었습니다'); }
+  const nf=prompt('시작', pt.f); if(nf===null) return;
+  const nt=prompt('끝', pt.t); if(nt===null) return;
+  const nu=lsJoin(nf,nt);
+  if(!nd||!nu){ toast('날짜와 진도 내용을 입력하세요', true); return; }
+  try{ await updateDoc(doc(db,CLASS_LOG_COL,id), {date:nd, unit:nu, from:nf.trim(), to:nt.trim(), page:''}); toast('✏️ 수정되었습니다'); }
   catch(e){ toast('수정 실패: '+e.message, true); }
 };
 window.deleteClassLog = async function(id){
@@ -7048,7 +7099,10 @@ window.openLsnQuick = function(period, label, subject, logId){
   window._lsn={period, label, logId};
   const log=logId?window.classLogs.find(l=>l.id===logId):null;
   document.getElementById('lsnTitle').textContent=`${period}교시 · ${label} ${subject}`;
-  document.getElementById('lsnInput').value=log?[log.unit,log.page].filter(Boolean).join(' '):'';
+  const pt=lsParts(log), prev=lsPrev(findClassIdByName(label), getTodayStr(), period);
+  document.getElementById('lsnInput').value = log ? pt.f : (prev&&prev.to?prev.to:'');
+  document.getElementById('lsnInputTo').value = pt.t;
+  document.getElementById('lsnPrev').textContent = prev ? '↳ 지난 시간 '+lsPrevHint(prev) : '';
   document.getElementById('lsnDeleteBtn').style.display=logId?'block':'none';
   document.getElementById('lsnOverlay').classList.add('open');
   setTimeout(()=>document.getElementById('lsnInput').focus(),100);
@@ -7056,7 +7110,8 @@ window.openLsnQuick = function(period, label, subject, logId){
 window.closeLsnModal = function(){ document.getElementById('lsnOverlay').classList.remove('open'); };
 window.closeLsnOutside = function(e){ if(e.target===document.getElementById('lsnOverlay')) closeLsnModal(); };
 window.saveLsnQuick = async function(){
-  const v=document.getElementById('lsnInput').value.trim();
+  const from=document.getElementById('lsnInput').value.trim(), to=document.getElementById('lsnInputTo').value.trim();
+  const v=lsJoin(from,to);
   if(!v){ toast('진도 내용을 입력하세요', true); return; }
   const {period,label,logId}=window._lsn||{};
   let classId=findClassIdByName(label);
@@ -7065,8 +7120,8 @@ window.saveLsnQuick = async function(){
       const ref=await addDoc(collection(db,CLASS_COL), {name:label, order:window.classRooms.length});
       classId=ref.id;
     }
-    if(logId) await updateDoc(doc(db,CLASS_LOG_COL,logId), {unit:v, page:'', classId:classId||null, period:String(period)});
-    else await addDoc(collection(db,CLASS_LOG_COL), {classId:classId||null, date:getTodayStr(), unit:v, page:'', period:String(period), createdAt:serverTimestamp()});
+    if(logId) await updateDoc(doc(db,CLASS_LOG_COL,logId), {unit:v, from, to, page:'', classId:classId||null, period:String(period)});
+    else await addDoc(collection(db,CLASS_LOG_COL), {classId:classId||null, date:getTodayStr(), unit:v, from, to, page:'', period:String(period), createdAt:serverTimestamp()});
     toast('✅ 진도가 기록되었습니다');
     closeLsnModal();
   }catch(e){ toast('저장 실패: '+e.message, true); }
