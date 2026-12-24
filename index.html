@@ -517,7 +517,7 @@ body.home-mode .content{padding:0;overflow:visible}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
 .hcard-habit{grid-column:1/-1}
 .hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
-.daily-row-att{display:grid;grid-template-columns:4fr 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.daily-row-att{display:grid;grid-template-columns:1fr 4fr;gap:12px;align-items:stretch;margin-bottom:12px}
 .daily-row-att>.daily-block{margin-bottom:0}
 @media(max-width:768px){.daily-row-att{grid-template-columns:1fr}}
 .dh-habit{background:#fff3e0;color:#c2410c}
@@ -1368,7 +1368,8 @@ body.has-photo .today-label,body.has-photo .icon-btn{border-radius:999px;
 /* 유리 카드 */
 body.has-photo .hcard,body.has-photo .hgoal,body.has-photo .task-card,body.has-photo .daily-block,
 body.has-photo .panel,body.has-photo .tt-panel,body.has-photo .habit-card,body.has-photo .journal-wrap,
-body.has-photo .ck-scroll,body.has-photo .act-item,body.has-photo .stat-box,body.has-photo .goal-cell{
+body.has-photo .ck-scroll,body.has-photo .act-item,body.has-photo .stat-box,body.has-photo .goal-cell,
+body.has-photo .ga-card,body.has-photo .goal-help{
   background:linear-gradient(160deg,rgba(255,255,255,var(--glass-hi,.14)),rgba(255,255,255,.04) 55%),rgba(16,20,28,var(--glass-a,.30));
   border:1px solid rgba(255,255,255,.17);
   backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);
@@ -1826,18 +1827,18 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 
       <div class="daily-row-att">
       <div class="daily-block">
-        <div class="daily-block-head dh-att">
-          <span>🙋 출결</span>
-          <button class="carry-btn" onclick="openAttModal()">+ 출결 추가</button>
-        </div>
-        <div class="daily-body" id="dailyAtt"></div>
-      </div>
-      <div class="daily-block">
         <div class="daily-block-head dh-habit">
           <span>🔁 습관</span>
           <span id="dHabitDate" style="font-size:10px;font-weight:500"></span>
         </div>
         <div class="daily-body" id="dailyHabit"></div>
+      </div>
+      <div class="daily-block">
+        <div class="daily-block-head dh-att">
+          <span>🙋 출결</span>
+          <button class="carry-btn" onclick="openAttModal()">+ 출결 추가</button>
+        </div>
+        <div class="daily-body" id="dailyAtt"></div>
       </div>
       </div>
 
