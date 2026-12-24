@@ -517,6 +517,19 @@ body.home-mode .content{padding:0;overflow:visible}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
 .hcard-habit{grid-column:1/-1}
 .hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
+.daily-row-att{display:grid;grid-template-columns:4fr 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.daily-row-att>.daily-block{margin-bottom:0}
+@media(max-width:768px){.daily-row-att{grid-template-columns:1fr}}
+.dh-habit{background:#fff3e0;color:#c2410c}
+body.dark-ui .dh-habit{background:rgba(255,138,101,.13);color:#ffab91}
+.dhb-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;cursor:pointer;font-size:13px}
+.dhb-row:hover{background:rgba(255,138,101,.1)}
+.dhb-chk{flex:0 0 20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,138,101,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.dhb-row.on .dhb-chk{background:#ff7a59;border-color:#ff7a59}
+.dhb-row.on .dhb-tx{opacity:.6}
+.dhb-row.fut{opacity:.45;cursor:default}
+.dhb-sum{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:right}
+.dh-empty{font-size:12px;color:var(--text-muted);cursor:pointer;text-align:center;padding:10px}
 .hb-note{font-size:11px;color:var(--text-muted);margin-top:6px}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
@@ -1811,12 +1824,21 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
         </div>
       </div>
 
+      <div class="daily-row-att">
       <div class="daily-block">
         <div class="daily-block-head dh-att">
           <span>🙋 출결</span>
           <button class="carry-btn" onclick="openAttModal()">+ 출결 추가</button>
         </div>
         <div class="daily-body" id="dailyAtt"></div>
+      </div>
+      <div class="daily-block">
+        <div class="daily-block-head dh-habit">
+          <span>🔁 습관</span>
+          <span id="dHabitDate" style="font-size:10px;font-weight:500"></span>
+        </div>
+        <div class="daily-body" id="dailyHabit"></div>
+      </div>
       </div>
 
       <div class="daily-block">
@@ -2902,12 +2924,14 @@ function startApp(){
 
   onSnapshot(collection(db,ROUTINE_COL), snap=>{
     window.routines = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
+    if(isActive('daily')) renderDailyHabit();
     if(isActive('home')) renderHome();
     if(isActive('goal')) renderGoal();
   });
   onSnapshot(collection(db,ROUTINE_CHK_COL), snap=>{
     window.routineChecks={};
     snap.docs.forEach(d=>{ window.routineChecks[d.id]=true; });
+    if(isActive('daily')) renderDailyHabit();
     if(isActive('home')) renderHome();
     if(isActive('goal')) renderGoal();
   });
@@ -6439,7 +6463,20 @@ function attOn(dateStr){
   return window.attendance.filter(a=>a.date===dateStr)
     .sort((a,b)=>(parseInt(a.number)||999)-(parseInt(b.number)||999));
 }
+// 일간 습관: 보고 있는 날 하루만 체크 (홈 습관 칸과 같은 routineChecks)
+function renderDailyHabit(){
+  const el=document.getElementById('dailyHabit'); if(!el) return;
+  const ds=window.dailyDate||getTodayStr(), fut=ds>getTodayStr();
+  const lab=document.getElementById('dHabitDate'); if(lab) lab.textContent=ds===getTodayStr()?'오늘':`${+ds.slice(5,7)}/${+ds.slice(8)}`;
+  const rs=window.routines||[];
+  if(!rs.length){ el.innerHTML=`<div class="dh-empty" onclick="addRoutine()">+ 습관 추가</div>`; return; }
+  const n=rs.filter(r=>window.routineChecks[routineKey(r.id,ds)]).length;
+  el.innerHTML=rs.map(r=>{ const on=!!window.routineChecks[routineKey(r.id,ds)];
+    return `<div class="dhb-row ${on?'on':''} ${fut?'fut':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}><span class="dhb-chk">${on?'✓':''}</span><span class="dhb-tx">${esc(r.name)}</span></div>`; }).join('')
+    + `<div class="dhb-sum">${fut?'미래 날짜는 체크할 수 없어요':`${n}/${rs.length} 완료`}</div>`;
+}
 window.renderDailyAtt = function(){
+  renderDailyHabit();
   const el=document.getElementById('dailyAtt'); if(!el) return;
   const list=attOn(window.dailyDate);
   if(!window.students.length){
@@ -7494,7 +7531,7 @@ function goalHelpHtml(open){
   const body=`<ol>
       <li><b>영역</b>을 적어요 — 학급, 수업, 생기부, 업무, 나. 다섯 개 안팎이면 충분해요.</li>
       <li>영역마다 <b>할 일</b>을 한 줄씩 적고 Enter. 옆에 <b>날짜</b>를 넣으면 그날이 마감인 할 일로 할 일 탭에도 들어가요.</li>
-      <li>꼭 챙길 것은 눌러서 <b>할 일로 보내기</b>(할 일 탭) 또는 <b>습관으로 보내기</b>(습관 칸). 평소처럼 체크하면 여기 막대가 자동으로 차요.</li>
+      <li>꼭 챙길 것은 눌러서 <b>할 일로 보내기</b>(할 일 탭) 또는 <b>습관으로 보내기</b>(홈·일간 습관). 평소처럼 체크하면 여기 막대가 자동으로 차요.</li>
       <li>3월 첫 주에 한 번 채우고, 한 달에 한 번 열어 보면 돼요.</li></ol>`;
   if(open) return `<div class="goal-help open">${body}</div>`;
   return `<details class="goal-help" ${fold?'':'open'} ontoggle="try{localStorage.setItem('wf_goalHelp',this.open?'1':'0')}catch(e){}"><summary>어떻게 쓰나요?</summary>${body}</details>`;
@@ -7502,7 +7539,6 @@ function goalHelpHtml(open){
 function goalListHtml(b, subs){
   const used=subs.map((x,i)=>[x,i]).filter(([x])=>x.text);
   let h=goalSkyHtml(b);
-  h+=habitHtml();
   h+=goalHelpHtml(false);
   if(!used.length){
     h+=`<div class="goal-start small"><p>아직 영역이 없어요.</p>
@@ -7781,7 +7817,7 @@ window.sendGoalToRoutine = async function(){
   try{
     const r=await addDoc(collection(db,ROUTINE_COL), {name:text, icon:'', order:Date.now(), goalBoard:b.id, goalSub:g.si, goalItem:g.ii});
     await commitGoalCell({routineId:r.id});
-    toast('🔁 습관 칸에 추가했습니다'); closeGoalCell();
+    toast('🔁 홈·일간 습관에 추가했습니다'); closeGoalCell();
   }catch(e){ toast('실패: '+e.message, true); }
 };
 // 홈 한 줄: 오늘이 기간 안에 있는 판
@@ -7825,7 +7861,7 @@ function habitHtml(){
     <div class="hb-top"><b>🔁 습관</b><span class="hb-nav"><button onclick="habitMonth(-1)">◀</button><span>${y}년 ${m}월</span><button onclick="habitMonth(1)">▶</button></span>
       <button class="btn btn-sm" onclick="addRoutine()">+ 습관 추가</button></div>
     ${rows?`<div class="hb-scroll"><div class="hb-grid"><div class="hb-row hb-head"><span class="hb-name"></span>${head}</div>${rows}</div></div>
-      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 홈과 목표 탭에 같은 습관이 보여요 · 이름을 누르면 지우기</div>`
+      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 일간에서 체크해도 여기 같이 칠해져요 · 이름을 누르면 지우기</div>`
       :`<div class="hb-note">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`}
   </div>`;
 }
@@ -7881,16 +7917,16 @@ window.toggleRoutine = async function(id){
   }catch(e){ toast('오류: '+e.message, true); }
 };
 window.addRoutine = async function(){
-  const name=prompt('매일 할 일을 입력하세요\n예: 물 2리터 마시기, 30분 걷기',''); if(name===null) return;
+  const name=prompt('새 습관을 입력하세요\n예: 물 2리터 마시기, 30분 걷기',''); if(name===null) return;
   if(!name.trim()){ toast('내용을 입력하세요', true); return; }
   try{
     await addDoc(collection(db,ROUTINE_COL), {name:name.trim(), order:Date.now()});
-    toast('✅ 루틴이 추가되었습니다');
+    toast('✅ 습관이 추가되었습니다');
   }catch(e){ toast('추가 실패: '+e.message, true); }
 };
 window.deleteRoutine = async function(id){
   const r=window.routines.find(x=>x.id===id);
-  if(!confirm(`'${r?r.name:''}' 루틴을 삭제할까요?`)) return;
+  if(!confirm(`'${r?r.name:''}' 습관을 지울까요? 체크한 기록도 안 보이게 돼요`)) return;
   try{ await deleteDoc(doc(db,ROUTINE_COL,id)); toast('🗑️ 삭제되었습니다'); }
   catch(e){ toast('삭제 실패: '+e.message, true); }
 };
