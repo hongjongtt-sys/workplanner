@@ -466,6 +466,10 @@ body.home-mode .content{padding:0;overflow:visible}
 .goal-sky{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(255,255,255,.1);background:#231f48}
 .goal-sky svg{display:block;width:100%;height:230px}
 .gs-top{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
+.gs-pick{display:flex;gap:4px}
+.goal-sky.sc-mountain .gs-mid{right:auto;left:5%;text-align:left}
+.gs-pick button{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:2px 7px;font-size:13px;cursor:pointer;opacity:.6}
+.gs-pick button.on{opacity:1;background:rgba(255,122,89,.35);border-color:#ff7a59}
 .gs-mid{position:absolute;top:44px;left:0;right:0;text-align:center;color:#fff;pointer-events:none}
 .gs-mid b{display:block;font-size:52px;line-height:1;font-weight:800;letter-spacing:-1px;text-shadow:0 2px 16px rgba(0,0,0,.35)}
 .gs-mid small{display:block;font-size:13px;font-weight:700;margin-top:4px;opacity:.9}
@@ -490,7 +494,7 @@ body.home-mode .content{padding:0;overflow:visible}
 .goal-start .btns{display:flex;gap:8px;justify-content:center;margin:14px 0 8px}
 .goal-start small{color:var(--text-dim);font-size:11.5px}
 .goal-start.small{margin:6px auto 14px}
-.goal-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.goal-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
 .ga-head{display:flex;align-items:baseline;gap:8px;cursor:pointer}
@@ -508,9 +512,13 @@ body.home-mode .content{padding:0;overflow:visible}
 .ga-empty{font-size:11.5px;color:var(--text-dim);padding:4px}
 .ga-add{width:100%;border:none;border-top:1px dashed var(--border);background:transparent;color:var(--text);font:inherit;font-size:12.5px;padding:8px 4px 4px;outline:none;margin-top:4px}
 .ga-card.add .ga-add{border-top:none;margin:0;padding:4px}
-.ga-addrow{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--border);margin-top:4px}
-.ga-addrow .ga-add{border-top:none;margin:0;flex:1;min-width:0}
-.ga-date{width:118px;flex-shrink:0;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:11px;padding:3px 5px;margin-top:4px;color-scheme:dark}
+.ga-addbox{border-top:1px dashed var(--border);margin-top:4px;padding-bottom:2px}
+.ga-addbox .ga-add{border-top:none;margin:0}
+.ga-when{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 5px}
+.ga-when label{color:var(--text-dim);font-size:10.5px;font-weight:600}
+.ga-when em{grid-column:3/5;font-style:normal;font-size:10.5px;color:var(--text-dim)}
+.ga-date{width:100%;min-width:0;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--text-muted);font:inherit;font-size:11px;padding:3px 4px;margin-top:2px;color-scheme:dark}
+.ga-time{max-width:110px}
 .ga-add::placeholder{color:var(--text-dim)}
 .goal-foot{text-align:center;font-size:11px;color:var(--text-dim);margin-top:12px}
 .goal-tree .gt-core{font-size:16px;font-weight:800;padding:10px 4px;cursor:pointer}
@@ -2168,6 +2176,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
     <div class="form-row">
       <div class="form-group"><label class="form-label">시작일</label><input type="date" class="form-input" id="fStart"></div>
       <div class="form-group"><label class="form-label">마감일</label><input type="date" class="form-input" id="fDeadline"></div>
+      <div class="form-group" style="max-width:130px"><label class="form-label">시간 (선택)</label><input type="time" class="form-input" id="fTime"></div>
     </div>
     <div class="form-group">
       <label class="form-label">기간 표시</label>
@@ -3044,7 +3053,7 @@ function ringColor(v){ return v>=80?'var(--low)':v>=40?'var(--mid)':'var(--accen
 function isEvent(t){ return t.kind==='event'; }
 // 마감일이 비어 있으면 시작일을 마감일로 본다 (당일 일정은 시작일만 입력)
 // 연간 일정 표에서 시간 칸(slot)에 넣은 일정은 다른 화면에서 '3교시 · 제목'으로
-function slotTitle(t){ const m={am:'조회',pm:'종례',after:'방과후'}; const sl=t&&t.slot; const lab=!sl?'':m[sl]||(/^p\d$/.test(sl)?sl.slice(1)+'교시':''); return lab?lab+' · '+(t.title||''):(t.title||''); }
+function slotTitle(t){ const m={am:'조회',pm:'종례',after:'방과후'}; const sl=t&&t.slot; const lab=!sl?'':m[sl]||(/^p\d$/.test(sl)?sl.slice(1)+'교시':''); const tm=t&&t.time?t.time+' ':''; return tm+(lab?lab+' · '+(t.title||''):(t.title||'')); }
 function dueOf(t){ return t.deadline||t.start||''; }
 function isOverdue(t){
   if(isEvent(t)) return false;
@@ -3313,7 +3322,7 @@ function renderYear(){
       const dots=(mk.evs.length?'<i class="e"></i>':'')+(mk.due.length?'<i class="t"></i>':'');
       cells+=`<div class="${cls}" onclick="yrPick('${ds}',1)"${tip?` title="${esc(tip)}"`:''}>${d}${dots?`<span class="yr-dots">${dots}</span>`:''}</div>`;
       if(hol) list.push(`<div class="${hk==='event'?'v':'h'}" onclick="yrPick('${ds}')">${m}/${d} ${esc(hol)}</div>`);
-      mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(t.title)}</div>`); });
+      mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(slotTitle(t))}</div>`); });
     }
     const more=list.length>3?`<div style="opacity:.7">+${list.length-3}개</div>`:'';
     return `<div class="daily-block yr-month">
@@ -3426,7 +3435,7 @@ function renderYrPanel(){
     mk.evs.forEach(t=>{ const [s,e]=taskRange(t);
       if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}')">📌 ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
       else cont=true; });
-    mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(t.title)}</span>`));
+    mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(slotTitle(t))}</span>`));
     if(ds===sel) items.push(`<input class="yt-in" id="ymIn" placeholder="${items.length?'+ 일정':'일정 적고 Enter'}" onkeydown="ymKey(event)" onclick="event.stopPropagation()">`);
     const cls=[wd===0||hk==='off'?'sun':wd===6?'sat':'', ds===sel?'sel':'', ds===today?'today':''].join(' ');
     rows.push(`<tr class="${cls}${items.length||cont?'':' empty'}" onclick="yrPick('${ds}')"><td class="d"><b>${d}</b>${dn[wd]}</td><td class="c${cont?' cont':''}">${items.join('')}</td></tr>`);
@@ -3553,7 +3562,7 @@ function renderWeek(){
       + tks.map(t=>{ const dn2=t.status==='done';
         return `<div class="wk-task" onclick="editTask('${t.id}')">
           <div class="mini-check ${dn2?'checked':''}" onclick="toggleDone(event,'${t.id}')">${dn2?'✓':''}</div>
-          <span class="t ${dn2?'done':''}">${esc(t.title)}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; }).join('');
+          <span class="t ${dn2?'done':''}">${esc(slotTitle(t))}</span><span class="pd" style="background:${prioColor(t.priority)}"></span></div>`; }).join('');
     return `<div class="daily-block wk-day ${date===today?'today':''} ${off?'off':''}">
       <div class="wk-head" onclick="openDaily('${date}')" title="이 날 일간으로">
         <span class="wk-num">${d}</span><span class="wk-dow" style="${wd===6?'color:var(--accent)':off?'color:var(--high)':''}">${dn[wd]}</span>
@@ -3850,7 +3859,7 @@ function renderDailyTasks(){
     return `<div class="dtask ${done?'p-done':'p-'+t.priority}" onclick="editTask('${t.id}')">
       <div class="mini-check ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div>
       <div style="flex:1;min-width:0">
-        <div class="dtask-title ${done?'done':''}">${esc(t.title)}</div>
+        <div class="dtask-title ${done?'done':''}">${esc(slotTitle(t))}</div>
         <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
           <span class="badge ${prioBg(t.priority)}">${prioLabel(t.priority)}</span>
           <span class="badge badge-cat">${esc(t.category||'')}</span>
@@ -4135,7 +4144,7 @@ function taskCardHtml(t){
     return `<div class="task-card ${done?'p-done':'p-'+t.priority} ${od?'is-overdue':''}" onclick="editTask('${t.id}')">
       <div class="check-btn ${done?'checked':''}" onclick="toggleDone(event,'${t.id}')">${done?'✓':''}</div>
       <div>
-        <div class="task-title ${done?'done':''}">${esc(t.title)}</div>
+        <div class="task-title ${done?'done':''}">${esc(slotTitle(t))}</div>
         <div class="task-meta">
           <span class="badge ${prioBg(t.priority)}">${prioLabel(t.priority)}</span>
           <span class="badge badge-cat">${esc(t.category||'')}</span>
@@ -4237,7 +4246,7 @@ function renderEventList(items){
     return `<div class="task-card p-done" style="${dim?'opacity:.55':''}" onclick="editTask('${t.id}')">
       <div style="font-size:18px;text-align:center">📌</div>
       <div>
-        <div class="task-title">${esc(t.title)}</div>
+        <div class="task-title">${esc(slotTitle(t))}</div>
         <div class="task-meta">
           ${t.category?`<span class="badge badge-cat">${esc(t.category)}</span>`:''}
           ${when}
@@ -4414,7 +4423,7 @@ function renderSidebar(){
     const clr=d<=0?'var(--high)':d<=2?'var(--mid)':prioColor(t.priority);
     return `<div class="upcoming-item" onclick="editTask('${t.id}')" style="cursor:pointer">
       <div class="upcoming-stripe" style="background:${clr}"></div>
-      <div><div class="upcoming-name">${esc(t.title)}</div>
+      <div><div class="upcoming-name">${esc(slotTitle(t))}</div>
       <div class="upcoming-date" style="color:${d<=0?'var(--high)':'var(--text-muted)'}">${txt} · ${dueOf(t)}</div></div>
     </div>`;
   }).join(''):`<div style="font-size:12px;color:var(--text-dim);padding:8px 0">임박한 마감일 없음</div>`;
@@ -4440,7 +4449,7 @@ window.openStatList = function(kind){
         const dueClr=due!==null&&due<0?'var(--high)':due!==null&&due<=2?'var(--mid)':'var(--text-muted)';
         return `<div class="stat-list-item ${done?'p-done':'p-'+t.priority}" onclick="openTaskFromStat('${t.id}')">
           <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:500;${done?'text-decoration:line-through;color:var(--text-dim)':''}">${esc(t.title)}</div>
+            <div style="font-size:13px;font-weight:500;${done?'text-decoration:line-through;color:var(--text-dim)':''}">${esc(slotTitle(t))}</div>
             <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;align-items:center">
               <span class="badge ${prioBg(t.priority)}">${prioLabel(t.priority)}</span>
               <span class="badge badge-cat">${esc(t.category||'')}</span>
@@ -4500,6 +4509,7 @@ window.openModal = function(){
   const d0 = onDaily ? window.dailyDate : getTodayStr();
   document.getElementById('fStart').value=d0;
   document.getElementById('fDeadline').value=onDaily ? d0 : '';
+  document.getElementById('fTime').value='';
   if(onDaily && d0!==getTodayStr()){
     const [,mm,dd]=d0.split('-').map(Number);
     const wd='일월화수목금토'[new Date(d0+'T00:00:00').getDay()];
@@ -4527,6 +4537,7 @@ window.editTask = function(id){
   renderCatSelect(t.category||'');
   document.getElementById('fStart').value=t.start||'';
   document.getElementById('fDeadline').value=t.deadline||'';
+  document.getElementById('fTime').value=t.time||'';
   document.getElementById('fStatus').value=t.status||'todo';
   document.getElementById('fSpan').value=t.span||'all';
   document.getElementById('fProgress').value=t.progress||0;
@@ -4553,6 +4564,7 @@ window.saveTask = async function(){
     category:document.getElementById('fCategory').value,
     start:document.getElementById('fStart').value,
     deadline:document.getElementById('fDeadline').value,
+    time:document.getElementById('fTime').value||'',
     status:isEv?'event':document.getElementById('fStatus').value,
     span:document.getElementById('fSpan').value,
     progress:isEv?0:parseInt(document.getElementById('fProgress').value),
@@ -7077,7 +7089,7 @@ window.renderHome = function(){
       const done=t.status==='done';
       return `<div class="hrow ${done?'done':''}" onclick="editTask('${t.id}')">
         <span class="hchk ${done?'on':''}" onclick="event.stopPropagation();toggleDone(event,'${t.id}')">✓</span>
-        <span class="hrow-title">${esc(t.title)}</span>
+        <span class="hrow-title">${esc(slotTitle(t))}</span>
         ${goalTagOf(t)?`<span class="hgoal-tag">🧭 ${esc(goalTagOf(t))}</span>`:''}
         <span class="hpill hp-${t.priority}">${prioLabel(t.priority)}</span></div>`;
     })].join('') : `<div class="hempty">오늘 할 일이 없습니다</div>`;
@@ -7090,7 +7102,7 @@ window.renderHome = function(){
     const cls=d<0?'hd-over':d<=2?'hd-soon':'hd-norm';
     const txt=d<0?`${Math.abs(d)}일 초과`:d===0?'오늘':`D-${d}`;
     return `<div class="hrow" onclick="editTask('${t.id}')">
-      <span class="hrow-title">${esc(t.title)}</span>
+      <span class="hrow-title">${esc(slotTitle(t))}</span>
       <span class="${cls}" style="font-size:11px">${txt}</span></div>`;
   }).join('') : `<div class="hempty">임박한 마감이 없습니다</div>`;
 
@@ -7369,6 +7381,9 @@ function goalItemCell(b, it, si, ii){
     ${tag?`<span class="gk">${tag}</span>`:''}<div class="gt">${esc(it.text)}</div><div class="gm">${m}</div></div>`;
 }
 // 기간 진행률 하늘: 판 기간이 지나는 만큼 해가 왼쪽→오른쪽 호를 따라 움직임
+const GOAL_SCENES=[['sun','🌅','해 지나가기'],['mountain','⛰️','산 오르기'],['road','🚶','순례길']];
+function goalScene(){ try{ const v=localStorage.getItem('wf_goalSky'); return GOAL_SCENES.some(x=>x[0]===v)?v:'sun'; }catch(e){ return 'sun'; } }
+window.setGoalScene = function(v){ try{ localStorage.setItem('wf_goalSky', v); }catch(e){} renderGoal(); };
 function goalSkyHtml(b){
   const t=getTodayStr(), tot=Math.max(1,dayDiff(b.start,b.end)+1);
   const passed=Math.min(tot, Math.max(0, dayDiff(b.start,t)+1));
@@ -7376,10 +7391,52 @@ function goalSkyHtml(b){
   const f=before?0:passed/tot, pct=before?0:Math.round(f*1000)/10;
   const sub=before?`${daysUntil(b.start)}일 뒤 시작`:after?'기간 종료':`${tot-passed}일 남음`;
   // 폰처럼 좁은 화면은 그림 폭을 줄여 해가 잘리지 않게 (해는 둥근 모양 그대로)
-  const W=window.innerWidth<=768?560:1000, k=W/1000;
+  const vw=window.innerWidth, W=vw<=768?560:vw<=1100?1150:1600, k=W/1000;   // 화면 비율에 맞춰 잘림 없게
   const P0=[70*k,205], P1=[500*k,-30], P2=[930*k,205], u=1-f;
   const sx=u*u*P0[0]+2*u*f*P1[0]+f*f*P2[0], sy=u*u*P0[1]+2*u*f*P1[1]+f*f*P2[1];
   const arc=`M${P0} Q${P1} ${P2}`;
+  const scene=goalScene();
+  const pl=pts=>pts.map(q=>q.join(',')).join(' ');
+  // 꺾인 길을 따라 f만큼 간 자리
+  const along=pts=>{ const L=[0]; for(let i=1;i<pts.length;i++) L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+    const g=L[L.length-1]*f; let i=1; while(i<pts.length-1&&L[i]<g) i++;
+    const r=(g-L[i-1])/((L[i]-L[i-1])||1); return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*r, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*r]; };
+  const walker=(hx,hy,shirt)=>`<circle cx="${hx}" cy="${hy}" r="26" fill="url(#gsGlow)"/>
+      <circle cx="${hx}" cy="${hy-17}" r="5" fill="#ffd2b8"/><path d="M${hx-6} ${hy-11} h12 l2 13 h-16z" fill="${shirt}"/>
+      <path d="M${hx-3} ${hy+2} l-3 9 M${hx+3} ${hy+2} l3 9" stroke="#ffd2b8" stroke-width="2.5" stroke-linecap="round"/>`;
+  let art;
+  if(scene==='mountain'){
+    const trail=[[300,238],[496,222],[407,204],[604,182],[532,164],[693,140],[639,122],[764,100],[720,84],[800,64]].map(q=>[q[0]*k,q[1]]);
+    const [hx,hy]=along(trail);
+    art=`<path d="M${-40*k} 250 L${180*k} 150 L${330*k} 250Z" fill="#3a3157"/>
+      <path d="M${220*k} 250 L${800*k} 55 L${1100*k} 250Z" fill="#4a3c6c"/>
+      <path d="M${752*k} 72 L${800*k} 55 L${848*k} 72 L${826*k} 79 L${810*k} 70 L${790*k} 80Z" fill="#e9e3f5" opacity=".85"/>
+      <path d="M0 240 C220 228 520 245 ${W} 232 V250 H0Z" fill="#203f49"/>
+      <polyline points="${pl(trail)}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 7"/>
+      <polyline points="${pl(trail)}" fill="none" stroke="#ff8a65" stroke-width="3" pathLength="1" stroke-dasharray="${f} 1" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="${800*k}" y1="56" x2="${800*k}" y2="31" stroke="#fff" stroke-width="2"/><path d="M${800*k} 31 l20 7 l-20 7z" fill="#ff7a59"/>
+      ${walker(hx,hy,'#ff7a59')}`;
+  } else if(scene==='road'){
+    const road=[]; for(let i=0;i<=40;i++) road.push([(40+i*22)*k, 226-i*1.5+Math.sin(i/40*Math.PI*3)*15]);
+    const [hx,hy]=along(road), e=road[road.length-1];
+    art=`<path d="M0 205 C200 175 420 195 620 172 S880 150 ${W} 165 V250 H0Z" fill="#6c4f86" opacity=".9"/>
+      <path d="M0 236 C240 220 520 242 ${W} 228 V250 H0Z" fill="#2f5a63"/>
+      <polyline points="${pl(road)}" fill="none" stroke="#c9b48a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+      <polyline points="${pl(road)}" fill="none" stroke="#ffd59a" stroke-width="3" pathLength="1" stroke-dasharray="${f} 1" stroke-linecap="round"/>
+      <g transform="translate(${e[0]-14},${e[1]-48})"><rect x="0" y="12" width="28" height="34" fill="#e9dcc4"/><path d="M-5 14 L14 -1 L33 14Z" fill="#b5654f"/>
+        <rect x="10" y="30" width="8" height="16" rx="4" fill="#5a3f72"/><line x1="14" y1="-1" x2="14" y2="-14" stroke="#e9dcc4" stroke-width="2"/><line x1="9" y1="-9" x2="19" y2="-9" stroke="#e9dcc4" stroke-width="2"/></g>
+      ${walker(hx,hy,'#8fd3c1')}<line x1="${hx+9}" y1="${hy-15}" x2="${hx+11}" y2="${hy+11}" stroke="#c9b48a" stroke-width="2"/>`;
+  } else {
+    art=`      <path d="${arc}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 9"/>
+      <path d="${arc}" fill="none" stroke="#ff8a65" stroke-width="3" pathLength="1" stroke-dasharray="${f} 1" stroke-linecap="round"/>
+      <circle cx="${sx}" cy="${sy}" r="70" fill="url(#gsGlow)"/>
+      <circle cx="${sx}" cy="${sy}" r="24" fill="#ff7a59"/>
+      <g transform="scale(${k},1)"><path d="M0 200 C150 160 300 185 450 170 S750 150 1000 180 V250 H0Z" fill="#6c4f86" opacity=".9"/>
+      <path d="M0 225 C200 195 380 220 560 205 S860 195 1000 215 V250 H0Z" fill="#2f5a63"/>
+      <path d="M0 240 C220 228 520 245 1000 232 V250 H0Z" fill="#203f49"/>
+      <g fill="#3f8a72"><path d="M180 205 l9 -30 l9 30z"/><path d="M196 207 l7 -22 l7 22z"/><path d="M800 200 l9 -32 l9 32z"/><path d="M818 203 l7 -22 l7 22z"/></g></g>
+`;
+  }
   const [sy0,sm0,sd0]=b.start.split('-').map(Number), [ey,em,ed]=b.end.split('-').map(Number);
   // 달 눈금 (판 기간의 달 시작 위치)
   const ticks=[]; let cy=sy0, cm=sm0;
@@ -7390,7 +7447,7 @@ function goalSkyHtml(b){
     ticks.push(`<span class="${cur?'on':''}" style="left:${x}%">${cm}월</span>`);
     cm++; if(cm>12){ cm=1; cy++; }
   }
-  return `<div class="goal-sky">
+  return `<div class="goal-sky sc-${scene}">
     <svg viewBox="0 0 ${W} 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="gsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231f48"/><stop offset=".55" stop-color="#5a3f72"/><stop offset="1" stop-color="#c9786a"/></linearGradient>
@@ -7398,16 +7455,9 @@ function goalSkyHtml(b){
       </defs>
       <rect width="${W}" height="250" fill="url(#gsSky)"/>
       <g fill="#fff" opacity=".5" transform="scale(${k},1)"><circle cx="140" cy="40" r="1.6"/><circle cx="300" cy="22" r="1.2"/><circle cx="720" cy="30" r="1.5"/><circle cx="860" cy="60" r="1.1"/><circle cx="560" cy="16" r="1"/></g>
-      <path d="${arc}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 9"/>
-      <path d="${arc}" fill="none" stroke="#ff8a65" stroke-width="3" pathLength="1" stroke-dasharray="${f} 1" stroke-linecap="round"/>
-      <circle cx="${sx}" cy="${sy}" r="70" fill="url(#gsGlow)"/>
-      <circle cx="${sx}" cy="${sy}" r="24" fill="#ff7a59"/>
-      <g transform="scale(${k},1)"><path d="M0 200 C150 160 300 185 450 170 S750 150 1000 180 V250 H0Z" fill="#6c4f86" opacity=".9"/>
-      <path d="M0 225 C200 195 380 220 560 205 S860 195 1000 215 V250 H0Z" fill="#2f5a63"/>
-      <path d="M0 240 C220 228 520 245 1000 232 V250 H0Z" fill="#203f49"/>
-      <g fill="#3f8a72"><path d="M180 205 l9 -30 l9 30z"/><path d="M196 207 l7 -22 l7 22z"/><path d="M800 200 l9 -32 l9 32z"/><path d="M818 203 l7 -22 l7 22z"/></g></g>
+      ${art}
     </svg>
-    <div class="gs-top"><span>${esc(b.title||'')}</span><span>${t.slice(5,7)*1}월 ${t.slice(8)*1}일</span></div>
+    <div class="gs-top"><span>${esc(b.title||'')}</span><span class="gs-pick">${GOAL_SCENES.map(([v,ic,l])=>`<button class="${scene===v?'on':''}" title="${l}" onclick="setGoalScene('${v}')">${ic}</button>`).join('')}</span><span>${t.slice(5,7)*1}월 ${t.slice(8)*1}일</span></div>
     <div class="gs-mid"><b>${pct}%</b><small>${sub}</small></div>
     <div class="gs-months">${ticks.join('')}</div>
     <div class="gs-core" onclick="editGoalText('core')"><span>올해 한 줄 목표</span><b>${esc(b.core||'눌러서 적기')}</b></div>
@@ -7444,7 +7494,8 @@ function goalListHtml(b, subs){
         tag=`<span class="ga-tag">${linkedRoutine(it)?routineCountIn(it.routineId,b)+'회':'루틴 연결 전'}</span>`;
       } else {
         left=`<span class="goal-chk ${done?'on':''}" onclick="event.stopPropagation();toggleGoalItem(${si},${ii})">✓</span>`;
-        if(it.kind==='task'){ const t=linkedTask(it); tag=`<span class="ga-tag task">📋 ${t&&t.deadline?fmtMD(t.deadline).slice(5)+' 마감':'할 일'}</span>`; }
+        if(it.kind==='task'){ const t=linkedTask(it); const one=t&&t.deadline&&(!t.start||t.start===t.deadline);
+          tag=`<span class="ga-tag task">📋 ${t&&t.deadline?fmtMD(t.deadline).slice(5)+(one?(t.time?' '+t.time:''):' 마감'):'할 일'}</span>`; }
       }
       return `<div class="ga-item ${done?'done':''}" onclick="editGoalItem(${si},${ii})" title="눌러서 고치기·할 일로 보내기">${left}<span class="tx">${esc(it.text)}</span>${tag}</div>`;
     }).join('');
@@ -7454,7 +7505,11 @@ function goalListHtml(b, subs){
         <span>${st.total?`${st.done}/${st.total}`:''}${st.hasRt?` · 🔁 ${st.rt}`:''}</span></div>
       <div class="ga-bar"><i style="width:${pct}%"></i></div>
       ${rows||'<div class="ga-empty">아래에 할 일을 적어 보세요</div>'}
-      ${full?'<div class="ga-empty">8개까지 적을 수 있어요</div>':`<div class="ga-addrow"><input class="ga-add" id="gAdd_${si}" placeholder="+ 할 일 적고 Enter" onkeydown="goalAddKey(event,${si})"><input type="date" class="ga-date" id="gDate_${si}" title="날짜를 넣으면 할 일 탭에도 들어가요 (마감일)" onkeydown="if(event.key==='Enter'){event.preventDefault();goalAddKey({key:'Enter',target:document.getElementById('gAdd_${si}'),preventDefault(){}},${si});}"></div>`}
+      ${full?'<div class="ga-empty">8개까지 적을 수 있어요</div>':`<div class="ga-addbox"><input class="ga-add" id="gAdd_${si}" placeholder="+ 할 일 적고 Enter" onkeydown="goalAddKey(event,${si})">
+        <div class="ga-when" title="날짜를 넣으면 할 일 탭에도 들어가요. 하루 일은 시작일만 넣으면 돼요." onkeydown="if(event.key==='Enter'){event.preventDefault();goalAddKey({key:'Enter',target:document.getElementById('gAdd_${si}'),preventDefault(){}},${si});}">
+          <label>시작</label><input type="date" class="ga-date" id="gDate_${si}" aria-label="시작일"><label>마감</label><input type="date" class="ga-date" id="gEnd_${si}" aria-label="마감일">
+          <label>시간</label><input type="time" class="ga-date ga-time" id="gTime_${si}" aria-label="시간"><em>하루 일은 시작만</em>
+        </div></div>`}
     </div>`;
   });
   if(subs.some(x=>!x.text)) h+=`<div class="ga-card add"><input class="ga-add" id="gAddSub" placeholder="+ 영역 추가 (예: 진로·동아리)" onkeydown="goalAddKey(event,-1)"></div>`;
@@ -7472,21 +7527,25 @@ window.goalAddKey = async function(e, si){
     subs[f]={text, items:emptyItems()}; window._gFocus='gAdd_'+f;
   } else {
     const f=subs[si].items.findIndex(it=>!it.text); if(f<0){ toast('한 영역에 8개까지예요', true); return; }
-    const dEl=document.getElementById('gDate_'+si), dl=dEl?dEl.value:'';
-    let taskId='';
-    if(dl){   // 날짜를 넣으면 그 날짜가 마감인 할 일로도 만듦
+    const dEl=document.getElementById('gDate_'+si), eEl=document.getElementById('gEnd_'+si), tEl=document.getElementById('gTime_'+si);
+    let st=dEl?dEl.value:'', en=eEl?eEl.value:''; const tm=tEl?tEl.value:'';
+    let taskId='', dl='';
+    if(st||en){   // 날짜를 넣으면 할 일로도 만듦. 시작일만 넣으면 그날 하루(시작일=마감일)
+      if(!st) st=getTodayStr()<en?getTodayStr():en;
+      if(!en) en=st;
+      if(st>en){ const x=st; st=en; en=x; }
+      dl=en;
       const cat=document.getElementById('fCategory')?.options[0]?.value||'';
-      const t=getTodayStr();
       try{
         const r=await addDoc(collection(db,COL), {title:text, kind:'task', priority:'MID', category:cat,
-          start:t<dl?t:dl, deadline:dl, status:'todo', span:'all', progress:0, alarm:0, assignee:'', note:'',
+          start:st, deadline:en, time:tm, status:'todo', span:'all', progress:0, alarm:0, assignee:'', note:'',
           goalBoard:b.id, goalSub:si, goalItem:f, createdAt:serverTimestamp()});
         taskId=r.id;
       }catch(err){ toast('할 일 저장 실패: '+err.message, true); return; }
-      dEl.value='';
+      dEl.value=''; if(eEl) eEl.value=''; if(tEl) tEl.value='';
     }
     subs[si].items[f]={text, kind:taskId?'task':'memo', done:false, taskId, routineId:''}; window._gFocus='gAdd_'+si;
-    if(taskId) toast(`📋 할 일에도 넣었어요 (${+dl.slice(5,7)}/${+dl.slice(8)} 마감)`);
+    if(taskId) toast(`📋 할 일에도 넣었어요 (${st===en?`${+st.slice(5,7)}/${+st.slice(8)} 하루`:`${+en.slice(5,7)}/${+en.slice(8)} 마감`}${tm?' '+tm:''})`);
   }
   e.target.value='';
   await patchBoard(b, {subs});
