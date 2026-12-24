@@ -539,6 +539,19 @@ body.dark-ui .dh-habit{background:rgba(255,138,101,.13);color:#ffab91}
 .gc-ctl button:hover{background:rgba(255,138,101,.25)}
 .gc-ctl button:disabled{opacity:.35;cursor:default}
 .ga-item.ga-count.done .tx{text-decoration:none;opacity:.75}
+.arch-body{padding:4px 2px 2px;display:flex;flex-direction:column;gap:14px}
+.arch-step{border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.arch-step b{font-size:14px}
+.arch-step p{font-size:12.5px;color:var(--text-muted);margin:6px 0 10px;line-height:1.55}
+.arch-drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;font-size:13px;cursor:pointer;color:var(--text-muted)}
+.arch-drop.over,.arch-drop:hover{border-color:#ff8a65;color:#ffab91;background:rgba(255,138,101,.08)}
+.arch-warn{font-size:11.5px;color:#ffab91;margin:0}
+.arch-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:190;display:flex;align-items:center;gap:12px;
+  background:#5a3f72;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 8px 7px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.arch-bar button{background:#ff7a59;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:12.5px}
+body.arch-on{outline:4px solid #8e6bb8;outline-offset:-4px}
+@media(max-width:768px){.arch-btn{display:none}}
+@media(max-width:768px){.arch-bar{bottom:calc(76px + env(safe-area-inset-bottom));font-size:12px;max-width:94vw}}
 .hb-note{font-size:11px;color:var(--text-muted);margin-top:6px}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
@@ -1741,6 +1754,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
     <button class="icon-btn" onclick="doLogout()" title="로그아웃">🔒</button>
     <button class="icon-btn" onclick="openLinksModal()" title="바로가기">🔗</button>
     <button class="icon-btn" onclick="openBgModal()" title="배경 사진 · 반 사진">🖼️</button>
+    <button class="icon-btn arch-btn" onclick="openArchModal()" title="학년도 보관 (지난해 기록 파일)">📦</button>
     <div class="today-label" id="todayLabel" onclick="goToday()" title="오늘로 이동"></div>
     <button class="btn btn-primary" onclick="openModal()">+ 업무</button>
   </div>
@@ -2301,6 +2315,31 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 </div>
 
 <!-- BACKGROUND PHOTO MODAL -->
+<div class="overlay" id="archOverlay" onclick="if(event.target===this)closeArchModal()">
+  <div class="modal" style="width:460px">
+    <div class="modal-head">
+      <div class="modal-title">📦 학년도 보관</div>
+      <button class="modal-close" onclick="closeArchModal()">✕</button>
+    </div>
+    <div class="arch-body">
+      <div class="arch-step">
+        <b>1. 이번 학년도 기록 받아 두기</b>
+        <p>수업 반·진도, 학생 명단·학생카드, 상벌점, 체크리스트, 동아리를 파일 하나로 받아요. 3월에 새 반·학생을 넣기 전에 받아 두세요. 시간표·출결·일간 기록·할 일은 해마다 그대로 남아서 넣지 않아요.</p>
+        <button class="btn btn-primary btn-sm" id="archDlBtn" onclick="archDownload()">⬇ 파일 받기</button>
+      </div>
+      <div class="arch-step">
+        <b>2. 지난 학년도 보기</b>
+        <p>받아 둔 파일을 여기에 끌어 놓거나 골라요. 그해 기록만 보이고(읽기만), 화면 아래 <b>올해로 돌아가기</b>를 누르면 원래대로 와요.</p>
+        <label class="arch-drop" id="archDrop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="archDrop(event)">
+          <input type="file" accept=".json,application/json" onchange="archOpenFile(this.files[0]);this.value=''" hidden>
+          📂 파일을 끌어 놓거나 눌러서 고르기
+        </label>
+      </div>
+      <p class="arch-warn">파일에 학생 이름과 기록이 들어 있어요. 개인 컴퓨터나 학교 드라이브에만 두세요.</p>
+    </div>
+  </div>
+</div>
+<div class="arch-bar" id="archBar" style="display:none"><span id="archBarText"></span><button onclick="archExit()">올해로 돌아가기</button></div>
 <div class="overlay" id="bgOverlay" onclick="if(event.target===this)closeBgModal()">
   <div class="modal" style="width:480px">
     <div class="modal-head">
@@ -2738,14 +2777,37 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
 import {
-  getFirestore, collection, onSnapshot,
-  addDoc, updateDoc, deleteDoc, doc, serverTimestamp, setDoc, writeBatch, getDoc
+  getFirestore, collection, onSnapshot as _onSnapshot,
+  addDoc as _addDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, doc, serverTimestamp, setDoc as _setDoc, writeBatch as _writeBatch, getDoc
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut,
   onAuthStateChanged, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 
+// ── 학년도 보관(JSON) ── 해마다 나뉘지 않은 기록(반·진도·학생·학생카드·상벌점·체크리스트·동아리)을 파일로 받아 두고,
+// 그 파일을 열면 그해 기록만 읽기 전용으로 보여 줌. '올해로 돌아가기'를 누르면 원래대로.
+const ARCH_COLS=['classes','classLogs','classMemos','extraLessons','students','studentNotes','meritPoints',
+  'checkItems','checkMarks','clubMembers','clubActivities','clubItems','clubMarks','clubNotes'];
+window.__arch=null; window.__snapCb={}; window.__liveSnap={};
+const archLocked=()=>{ if(window.__arch){ const e=new Error('지난 학년도 파일을 보는 중이라 고칠 수 없어요'); toast('🔒 '+e.message, true); throw e; } };
+const addDoc=(...a)=>{ archLocked(); return _addDoc(...a); };
+const updateDoc=(...a)=>{ archLocked(); return _updateDoc(...a); };
+const deleteDoc=(...a)=>{ archLocked(); return _deleteDoc(...a); };
+const setDoc=(...a)=>{ archLocked(); return _setDoc(...a); };
+const writeBatch=(...a)=>{ archLocked(); return _writeBatch(...a); };
+function archSnap(name){
+  const rows=(window.__arch&&window.__arch.data[name])||[];
+  const docs=rows.map(r=>({id:r.id, data:()=>r.data, exists:()=>true}));
+  return {docs, size:docs.length, empty:!docs.length, forEach:f=>docs.forEach(f)};
+}
+function onSnapshot(ref, cb, ...rest){
+  const name=(ref&&(ref.type==='collection'||ref.type==='col')) ? (ref.id||ref.name) : null;
+  if(!name || !ARCH_COLS.includes(name)) return _onSnapshot(ref, cb, ...rest);
+  window.__snapCb[name]=cb;
+  if(window.__arch) setTimeout(()=>cb(archSnap(name)),0);
+  return _onSnapshot(ref, snap=>{ window.__liveSnap[name]=snap; if(!window.__arch) cb(snap); }, ...rest);
+}
 const firebaseConfig = {
   apiKey: "AIzaSyAlTnvXABpLX96jQa7rvTYCf7HScC1pMuY",
   authDomain: "workplanner-ba44c.firebaseapp.com",
@@ -3019,7 +3081,7 @@ window.loadGroup = function(g){
     window.meritPoints={};
     snap.docs.forEach(d=>{ window.meritPoints[d.id]=d.data(); });
     if(isActive('merit')) renderMerit();
-    if(cbClass()) cbInit();
+    if(cbClass() && !window.__arch) cbInit();
     cbReconcile();
   });
   }
@@ -5434,6 +5496,7 @@ function cbStudentNo(s){
 }
 let cbBusy=false, cbAgain=false;
 async function cbReconcile(){
+  if(window.__arch) return;
   if(!cbLinked() || !window.dataReady.students || !window.dataReady.merit) return;
   if(cbBusy){ cbAgain=true; return; }
   cbBusy=true;
@@ -6473,6 +6536,64 @@ function attOn(dateStr){
   return window.attendance.filter(a=>a.date===dateStr)
     .sort((a,b)=>(parseInt(a.number)||999)-(parseInt(b.number)||999));
 }
+// ── 학년도 보관: 받기·열기·돌아가기 ──
+window.openArchModal = function(){ document.getElementById('archOverlay').classList.add('open'); };
+window.closeArchModal = function(){ document.getElementById('archOverlay').classList.remove('open'); };
+const ARCH_GROUPS=['class','student','merit','check','club','stunote'];
+function archPlain(v){   // Firestore 시간 값을 글자로
+  if(v&&typeof v==='object'){
+    if(typeof v.toDate==='function') return {__ts:v.toDate().toISOString()};
+    if(Array.isArray(v)) return v.map(archPlain);
+    const o={}; for(const k in v) o[k]=archPlain(v[k]); return o;
+  }
+  return v;
+}
+function archRevive(v){
+  if(v&&typeof v==='object'){
+    if(v.__ts){ const d=new Date(v.__ts); return {toDate:()=>d, toMillis:()=>d.getTime(), seconds:Math.floor(d.getTime()/1000)}; }
+    if(Array.isArray(v)) return v.map(archRevive);
+    const o={}; for(const k in v) o[k]=archRevive(v[k]); return o;
+  }
+  return v;
+}
+window.archDownload = async function(){
+  if(window.__arch){ toast('지금은 지난 학년도를 보는 중이에요. 올해로 돌아간 뒤 받아 주세요', true); return; }
+  const btn=document.getElementById('archDlBtn'); btn.disabled=true; btn.textContent='모으는 중...';
+  ARCH_GROUPS.forEach(g=>loadGroup(g));
+  for(let i=0;i<50 && ARCH_COLS.some(n=>!window.__liveSnap[n]);i++) await new Promise(r=>setTimeout(r,100));
+  const data={}; let n=0;
+  ARCH_COLS.forEach(c=>{ const sn=window.__liveSnap[c]; data[c]=sn?sn.docs.map(d=>({id:d.id, data:archPlain(d.data())})):[]; n+=data[c].length; });
+  const y=schoolYear(), out={app:'workflow-archive', version:1, schoolYear:y, savedAt:new Date().toISOString(), data};
+  const blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`workflow_${y}_archive_${getTodayStr()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  btn.disabled=false; btn.textContent='⬇ 파일 받기';
+  toast(`📦 ${y}학년도 기록 ${n}개를 파일로 받았어요`);
+};
+window.archDrop = function(e){ e.preventDefault(); e.currentTarget.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) archOpenFile(f); };
+window.archOpenFile = async function(f){
+  if(!f) return;
+  let j; try{ j=JSON.parse(await f.text()); }catch(e){ toast('파일을 읽을 수 없어요', true); return; }
+  if(!j||j.app!=='workflow-archive'||!j.data){ toast('WorkFlow 학년도 보관 파일이 아니에요', true); return; }
+  const data={}; ARCH_COLS.forEach(c=>{ data[c]=(j.data[c]||[]).map(r=>({id:r.id, data:archRevive(r.data)})); });
+  ARCH_GROUPS.forEach(g=>loadGroup(g));
+  window.__arch={year:j.schoolYear, data};
+  archApply();
+  document.body.classList.add('arch-on');
+  document.getElementById('archBarText').textContent=`📦 ${j.schoolYear}학년도 기록을 보는 중 · 읽기만 돼요`;
+  document.getElementById('archBar').style.display='flex';
+  closeArchModal(); toast(`📦 ${j.schoolYear}학년도 기록을 열었어요`);
+};
+function archApply(){
+  window.currentStudentId=null; window.currentClassId=null;
+  ARCH_COLS.forEach(c=>{ const cb=window.__snapCb[c]; if(!cb) return;
+    try{ cb(window.__arch?archSnap(c):(window.__liveSnap[c]||archSnap('__none'))); }catch(e){ console.warn(c,e); } });
+}
+window.archExit = function(){
+  window.__arch=null; archApply();
+  document.body.classList.remove('arch-on'); document.getElementById('archBar').style.display='none';
+  toast('올해 기록으로 돌아왔어요');
+};
 // 일간 습관: 보고 있는 날 하루만 체크 (홈 습관 칸과 같은 routineChecks)
 function renderDailyHabit(){
   const el=document.getElementById('dailyHabit'); if(!el) return;
