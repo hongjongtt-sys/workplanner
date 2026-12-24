@@ -515,6 +515,8 @@ body.home-mode .content{padding:0;overflow:visible}
 .hb-c.today{outline:2px solid rgba(255,138,101,.7);outline-offset:-2px}
 .hb-c.fut{opacity:.3;cursor:default}.hb-c.fut:hover{background:rgba(255,255,255,.07)}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
+.hcard-habit{grid-column:1/-1}
+.hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
 .hb-note{font-size:11px;color:var(--text-muted);margin-top:6px}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
@@ -1767,7 +1769,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div class="cal-scroll-wrap"><div class="cal-grid" id="calGrid"></div></div>
       <p style="font-size:11px;color:var(--text-dim);margin-top:10px">날짜를 클릭하면 그날의 일간 기록으로 이동합니다. 📝 표시는 조회·종례·자유내용이 작성된 날입니다.</p>
 
-      <div class="daily-block" style="margin-top:18px">
+      <div class="daily-block" style="margin-top:18px;display:none">
         <div class="daily-block-head dh-memo">
           <span>🗒 자유 기록 <span style="font-weight:400;opacity:.7">· 떠오르는 대로 적어두는 곳</span></span>
           <span id="stMemo" style="font-size:10px;font-weight:500"></span>
@@ -1940,7 +1942,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
             <div class="hlist" id="hTodo"></div>
           </div>
 
-          <div class="hcard">
+          <div class="hcard" style="display:none">
             <div class="hcard-head">
               <span>🔥 매일 루틴</span>
               <button class="hbtn-add" onclick="addRoutine()">+ 추가</button>
@@ -1961,7 +1963,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
             <div class="hlist" id="hLesson"></div>
           </div>
 
-          <div class="hcard hcard-memo">
+          <div class="hcard hcard-memo" style="display:none">
             <div class="hcard-head">
               <span>🗒 메모</span>
               <button class="hbtn-add" onclick="switchTab('month')">월간에서 편집</button>
@@ -1970,6 +1972,8 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
           </div>
 
           <div class="hgoal" id="hGoal" onclick="switchTab('goal')" style="display:none"></div>
+
+          <div class="hcard hcard-wide hcard-habit" id="hHabit"></div>
 
         </div>
       </div>
@@ -7396,7 +7400,7 @@ function goalItemCell(b, it, si, ii){
     const t=linkedTask(it);
     tag='📋'; m = t ? (done?'<span class="gok">✓ 완료</span>':`<span>할 일 · ${t.deadline?fmtMD(t.deadline).slice(5)+' 마감':'진행 중'}</span>`) : (done?'<span class="gok">✓ 완료</span>':'<span>할 일로 보내기 전</span>');
   } else if(it.kind==='routine'){
-    tag='🔁'; m = linkedRoutine(it) ? `<span>${routineCountIn(it.routineId,b)}회 달성</span>` : '<span>루틴으로 보내기 전</span>';
+    tag='🔁'; m = linkedRoutine(it) ? `<span>${routineCountIn(it.routineId,b)}회 달성</span>` : '<span>습관으로 보내기 전</span>';
   } else { tag=''; m = done?'<span class="gok">✓ 완료</span>':''; }
   return `<div class="goal-cell ${done?'done':''}" onclick="editGoalItem(${si},${ii})">
     ${tag?`<span class="gk">${tag}</span>`:''}<div class="gt">${esc(it.text)}</div><div class="gm">${m}</div></div>`;
@@ -7490,7 +7494,7 @@ function goalHelpHtml(open){
   const body=`<ol>
       <li><b>영역</b>을 적어요 — 학급, 수업, 생기부, 업무, 나. 다섯 개 안팎이면 충분해요.</li>
       <li>영역마다 <b>할 일</b>을 한 줄씩 적고 Enter. 옆에 <b>날짜</b>를 넣으면 그날이 마감인 할 일로 할 일 탭에도 들어가요.</li>
-      <li>꼭 챙길 것은 눌러서 <b>할 일로 보내기</b>(할 일 탭) 또는 <b>루틴으로 보내기</b>(홈 매일 루틴). 평소처럼 체크하면 여기 막대가 자동으로 차요.</li>
+      <li>꼭 챙길 것은 눌러서 <b>할 일로 보내기</b>(할 일 탭) 또는 <b>습관으로 보내기</b>(습관 칸). 평소처럼 체크하면 여기 막대가 자동으로 차요.</li>
       <li>3월 첫 주에 한 번 채우고, 한 달에 한 번 열어 보면 돼요.</li></ol>`;
   if(open) return `<div class="goal-help open">${body}</div>`;
   return `<details class="goal-help" ${fold?'':'open'} ontoggle="try{localStorage.setItem('wf_goalHelp',this.open?'1':'0')}catch(e){}"><summary>어떻게 쓰나요?</summary>${body}</details>`;
@@ -7513,7 +7517,7 @@ function goalListHtml(b, subs){
       let left, tag='';
       if(it.kind==='routine'){
         left=`<span class="ga-ic">🔁</span>`;
-        tag=`<span class="ga-tag">${linkedRoutine(it)?routineCountIn(it.routineId,b)+'회':'루틴 연결 전'}</span>`;
+        tag=`<span class="ga-tag">${linkedRoutine(it)?routineCountIn(it.routineId,b)+'회':'습관 연결 전'}</span>`;
       } else {
         left=`<span class="goal-chk ${done?'on':''}" onclick="event.stopPropagation();toggleGoalItem(${si},${ii})">✓</span>`;
         if(it.kind==='task'){ const t=linkedTask(it); const one=t&&t.deadline&&(!t.start||t.start===t.deadline);
@@ -7685,7 +7689,7 @@ function renderGoalCellKind(){
   document.getElementById('gcKinds').innerHTML=GOAL_KINDS.map(([k,l])=>
     `<button type="button" class="att-btn ${g.k===k?'active':''}" onclick="setGoalCellKind('${k}')">${l}</button>`).join('');
   const note={task:'할 일 탭에 업무로 만들어 관리합니다. 완료하면 여기도 ✓',
-    routine:'홈의 매일 루틴에 넣어 체크합니다. 판 기간 동안의 달성 횟수가 보입니다',
+    routine:'습관 칸에 넣어 날마다 체크합니다. 판 기간 동안의 달성 횟수가 보입니다',
     memo:'따로 연결하지 않고 여기서 직접 체크합니다'}[g.k];
   document.getElementById('gcKindNote').textContent=note;
   const el=document.getElementById('gcLinkPart');
@@ -7704,10 +7708,10 @@ function renderGoalCellKind(){
   } else if(g.k==='routine'){
     const r=linkedRoutine(it);
     el.innerHTML = r
-      ? `<div class="goal-link">🔥 매일 루틴과 연결됨: <b>${esc(r.name)}</b><br>
+      ? `<div class="goal-link">🔁 습관과 연결됨: <b>${esc(r.name)}</b><br>
           <span style="color:var(--text-muted)">이 판 기간 ${routineCountIn(r.id,b)}회 달성</span></div>`
       : `<div class="goal-link">아직 루틴으로 보내지 않았습니다
-          <div class="btns"><button type="button" class="btn btn-primary btn-sm" onclick="sendGoalToRoutine()">🔁 루틴으로 보내기</button></div></div>`;
+          <div class="btns"><button type="button" class="btn btn-primary btn-sm" onclick="sendGoalToRoutine()">🔁 습관으로 보내기</button></div></div>`;
   } else {
     el.innerHTML=`<label class="doc-check"><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoalCellDone()"> 완료</label>`;
   }
@@ -7777,7 +7781,7 @@ window.sendGoalToRoutine = async function(){
   try{
     const r=await addDoc(collection(db,ROUTINE_COL), {name:text, icon:'', order:Date.now(), goalBoard:b.id, goalSub:g.si, goalItem:g.ii});
     await commitGoalCell({routineId:r.id});
-    toast('🔁 홈 매일 루틴에 추가했습니다'); closeGoalCell();
+    toast('🔁 습관 칸에 추가했습니다'); closeGoalCell();
   }catch(e){ toast('실패: '+e.message, true); }
 };
 // 홈 한 줄: 오늘이 기간 안에 있는 판
@@ -7812,20 +7816,21 @@ function habitHtml(){
     for(let d=1;d<=last;d++){ const ds=dk(y,m,d), on=!!window.routineChecks[routineKey(r.id,ds)], fut=ds>t;
       if(on) n++;
       cells+=`<span class="hb-c ${on?'on':''} ${fut?'fut':''} ${ds===t?'today':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}></span>`; }
-    rows+=`<div class="hb-row"><span class="hb-name">${esc(r.name)}<em>${n}일</em></span>${cells}</div>`;
+    rows+=`<div class="hb-row"><span class="hb-name" onclick="deleteRoutine('${r.id}')" title="눌러서 지우기">${esc(r.name)}<em>${n}일</em></span>${cells}</div>`;
   });
   // 폰에선 오늘 칸이 보이게 옆으로 밀어 둠
-  setTimeout(()=>{ const sc=document.querySelector('.hb-scroll'), td=sc&&sc.querySelector('.hb-d.today');
-    if(sc&&td&&sc.scrollWidth>sc.clientWidth) sc.scrollLeft=Math.max(0, td.offsetLeft-sc.clientWidth+60); },0);
+  setTimeout(()=>document.querySelectorAll('.hb-scroll').forEach(sc=>{ const td=sc.querySelector('.hb-d.today');
+    if(td&&sc.scrollWidth>sc.clientWidth&&!sc.dataset.moved){ sc.scrollLeft=Math.max(0, td.offsetLeft-sc.clientWidth+60); } }),0);
   return `<div class="habit-box">
     <div class="hb-top"><b>🔁 습관</b><span class="hb-nav"><button onclick="habitMonth(-1)">◀</button><span>${y}년 ${m}월</span><button onclick="habitMonth(1)">▶</button></span>
       <button class="btn btn-sm" onclick="addRoutine()">+ 습관 추가</button></div>
     ${rows?`<div class="hb-scroll"><div class="hb-grid"><div class="hb-row hb-head"><span class="hb-name"></span>${head}</div>${rows}</div></div>
-      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 홈 '매일 루틴'과 같은 목록이에요</div>`
+      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 홈과 목표 탭에 같은 습관이 보여요 · 이름을 누르면 지우기</div>`
       :`<div class="hb-note">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`}
   </div>`;
 }
 window.habitMonth = function(dlt){
+  setTimeout(()=>{ if(isActive('home')) renderRoutine(); },0);
   const t=getTodayStr(); let [y,m]=(window._habitYM||t.slice(0,7)).split('-').map(Number);
   m+=dlt; if(m<1){m=12;y--;} if(m>12){m=1;y++;}
   window._habitYM=`${y}-${String(m).padStart(2,'0')}`; renderGoal();
@@ -7849,6 +7854,7 @@ function routineStreak(id){
   return n;
 }
 function renderRoutine(){
+  const hh=document.getElementById('hHabit'); if(hh) hh.innerHTML=habitHtml();
   const el=document.getElementById('hRoutine'); if(!el) return;
   const today=getTodayStr();
   if(!window.routines.length){
