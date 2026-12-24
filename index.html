@@ -463,6 +463,19 @@ body.home-mode .content{padding:0;overflow:visible}
 .goal-cell .gbar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#48d9a4,#6f9dff)}
 .goal-cell .gok{color:#48d9a4;font-weight:700}
 .goal-tree{max-width:720px;margin:0 auto}
+.goal-sky{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(255,255,255,.1);background:#231f48}
+.goal-sky svg{display:block;width:100%;height:230px}
+.gs-top{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
+.gs-mid{position:absolute;top:44px;left:0;right:0;text-align:center;color:#fff;pointer-events:none}
+.gs-mid b{display:block;font-size:52px;line-height:1;font-weight:800;letter-spacing:-1px;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.gs-mid small{display:block;font-size:13px;font-weight:700;margin-top:4px;opacity:.9}
+.gs-months{position:relative;height:24px;background:#1c3a44;font-size:11px;color:rgba(255,255,255,.65)}
+.gs-months span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.gs-months span.on{background:#ff7a59;color:#fff;font-weight:700;border-radius:8px;padding:0 6px}
+.gs-core{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:11px 16px;cursor:pointer;background:#1c3a44;border-top:1px solid rgba(255,255,255,.08)}
+.gs-core span{font-size:11px;font-weight:700;color:rgba(255,255,255,.6)}
+.gs-core b{font-size:16px;color:#fff}
+@media (max-width:768px){ .goal-sky svg{height:180px} .gs-mid{top:36px} .gs-mid b{font-size:40px} .gs-months{font-size:9.5px} }
 .goal-core-bar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;cursor:pointer;margin-bottom:10px;
   background:linear-gradient(120deg,rgba(111,157,255,.16),rgba(155,124,255,.12));border:1px solid rgba(111,157,255,.3)}
 .goal-core-bar span{font-size:11px;font-weight:700;color:var(--text-muted)}
@@ -7355,6 +7368,51 @@ function goalItemCell(b, it, si, ii){
   return `<div class="goal-cell ${done?'done':''}" onclick="editGoalItem(${si},${ii})">
     ${tag?`<span class="gk">${tag}</span>`:''}<div class="gt">${esc(it.text)}</div><div class="gm">${m}</div></div>`;
 }
+// 기간 진행률 하늘: 판 기간이 지나는 만큼 해가 왼쪽→오른쪽 호를 따라 움직임
+function goalSkyHtml(b){
+  const t=getTodayStr(), tot=Math.max(1,dayDiff(b.start,b.end)+1);
+  const passed=Math.min(tot, Math.max(0, dayDiff(b.start,t)+1));
+  const before=t<b.start, after=t>b.end;
+  const f=before?0:passed/tot, pct=before?0:Math.round(f*1000)/10;
+  const sub=before?`${daysUntil(b.start)}일 뒤 시작`:after?'기간 종료':`${tot-passed}일 남음`;
+  // 폰처럼 좁은 화면은 그림 폭을 줄여 해가 잘리지 않게 (해는 둥근 모양 그대로)
+  const W=window.innerWidth<=768?560:1000, k=W/1000;
+  const P0=[70*k,205], P1=[500*k,-30], P2=[930*k,205], u=1-f;
+  const sx=u*u*P0[0]+2*u*f*P1[0]+f*f*P2[0], sy=u*u*P0[1]+2*u*f*P1[1]+f*f*P2[1];
+  const arc=`M${P0} Q${P1} ${P2}`;
+  const [sy0,sm0,sd0]=b.start.split('-').map(Number), [ey,em,ed]=b.end.split('-').map(Number);
+  // 달 눈금 (판 기간의 달 시작 위치)
+  const ticks=[]; let cy=sy0, cm=sm0;
+  for(let i=0;i<13;i++){
+    const ds=dk(cy,cm,1); if(ds>b.end) break;
+    const x=7+86*Math.max(0,dayDiff(b.start,ds))/tot;
+    const cur=t.slice(0,7)===ds.slice(0,7);
+    ticks.push(`<span class="${cur?'on':''}" style="left:${x}%">${cm}월</span>`);
+    cm++; if(cm>12){ cm=1; cy++; }
+  }
+  return `<div class="goal-sky">
+    <svg viewBox="0 0 ${W} 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="gsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231f48"/><stop offset=".55" stop-color="#5a3f72"/><stop offset="1" stop-color="#c9786a"/></linearGradient>
+        <radialGradient id="gsGlow"><stop offset="0" stop-color="#ffb38a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb38a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="${W}" height="250" fill="url(#gsSky)"/>
+      <g fill="#fff" opacity=".5" transform="scale(${k},1)"><circle cx="140" cy="40" r="1.6"/><circle cx="300" cy="22" r="1.2"/><circle cx="720" cy="30" r="1.5"/><circle cx="860" cy="60" r="1.1"/><circle cx="560" cy="16" r="1"/></g>
+      <path d="${arc}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 9"/>
+      <path d="${arc}" fill="none" stroke="#ff8a65" stroke-width="3" pathLength="1" stroke-dasharray="${f} 1" stroke-linecap="round"/>
+      <circle cx="${sx}" cy="${sy}" r="70" fill="url(#gsGlow)"/>
+      <circle cx="${sx}" cy="${sy}" r="24" fill="#ff7a59"/>
+      <g transform="scale(${k},1)"><path d="M0 200 C150 160 300 185 450 170 S750 150 1000 180 V250 H0Z" fill="#6c4f86" opacity=".9"/>
+      <path d="M0 225 C200 195 380 220 560 205 S860 195 1000 215 V250 H0Z" fill="#2f5a63"/>
+      <path d="M0 240 C220 228 520 245 1000 232 V250 H0Z" fill="#203f49"/>
+      <g fill="#3f8a72"><path d="M180 205 l9 -30 l9 30z"/><path d="M196 207 l7 -22 l7 22z"/><path d="M800 200 l9 -32 l9 32z"/><path d="M818 203 l7 -22 l7 22z"/></g></g>
+    </svg>
+    <div class="gs-top"><span>${esc(b.title||'')}</span><span>${t.slice(5,7)*1}월 ${t.slice(8)*1}일</span></div>
+    <div class="gs-mid"><b>${pct}%</b><small>${sub}</small></div>
+    <div class="gs-months">${ticks.join('')}</div>
+    <div class="gs-core" onclick="editGoalText('core')"><span>올해 한 줄 목표</span><b>${esc(b.core||'눌러서 적기')}</b></div>
+  </div>`;
+}
 // 사용법 (처음 화면은 펼침, 판 화면은 접어 둠 — 접힘 상태는 기억)
 function goalHelpHtml(open){
   let fold=false; try{ fold=localStorage.getItem('wf_goalHelp')==='0'; }catch(e){}
@@ -7368,7 +7426,7 @@ function goalHelpHtml(open){
 }
 function goalListHtml(b, subs){
   const used=subs.map((x,i)=>[x,i]).filter(([x])=>x.text);
-  let h=`<div class="goal-core-bar" onclick="editGoalText('core')"><span>올해 한 줄 목표</span><b>${esc(b.core||'눌러서 적기')}</b></div>`;
+  let h=goalSkyHtml(b);
   h+=goalHelpHtml(false);
   if(!used.length){
     h+=`<div class="goal-start small"><p>아직 영역이 없어요.</p>
