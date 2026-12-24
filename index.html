@@ -530,6 +530,15 @@ body.dark-ui .dh-habit{background:rgba(255,138,101,.13);color:#ffab91}
 .dhb-row.fut{opacity:.45;cursor:default}
 .dhb-sum{font-size:11px;color:var(--text-muted);margin-top:4px;text-align:right}
 .dh-empty{font-size:12px;color:var(--text-muted);cursor:pointer;text-align:center;padding:10px}
+.ga-count .tx{display:flex;flex-direction:column;gap:4px}
+.gc-bar{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;max-width:180px}
+.gc-bar b{display:block;height:100%;background:linear-gradient(90deg,#ff8a65,#ffd59a);border-radius:3px}
+.gc-ctl{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+.gc-ctl b{font-size:12.5px;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.gc-ctl button{width:26px;height:26px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:inherit;font-size:15px;line-height:1;cursor:pointer}
+.gc-ctl button:hover{background:rgba(255,138,101,.25)}
+.gc-ctl button:disabled{opacity:.35;cursor:default}
+.ga-item.ga-count.done .tx{text-decoration:none;opacity:.75}
 .hb-note{font-size:11px;color:var(--text-muted);margin-top:6px}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
@@ -7341,7 +7350,15 @@ function routineCountIn(rid, b){
 }
 function linkedTask(it){ return it.taskId ? window.tasks.find(t=>t.id===it.taskId) : null; }
 function linkedRoutine(it){ return it.routineId ? window.routines.find(r=>r.id===it.routineId) : null; }
+// 숫자 목표: '책 읽기 24권'처럼 끝에 숫자+단위 → {goal:24, unit:'권', cnt}
+function parseGoalCount(text){
+  const m=text.match(/^(.*\S)\s+(\d{1,4})\s*([가-힣A-Za-z]{1,3})$/);
+  if(!m || +m[2]<1) return null;
+  return {name:m[1], goal:+m[2], unit:m[3]};
+}
+function isCount(it){ return it && it.kind==='memo' && +it.goal>0; }
 function itemDone(it){
+  if(isCount(it)) return (+it.cnt||0)>=+it.goal;
   if(it.kind==='task'){ const t=linkedTask(it); return t ? t.status==='done' : !!it.done; }
   if(it.kind==='memo') return !!it.done;
   return false;
@@ -7439,6 +7456,7 @@ function goalItemCell(b, it, si, ii){
     tag='📋'; m = t ? (done?'<span class="gok">✓ 완료</span>':`<span>할 일 · ${t.deadline?fmtMD(t.deadline).slice(5)+' 마감':'진행 중'}</span>`) : (done?'<span class="gok">✓ 완료</span>':'<span>할 일로 보내기 전</span>');
   } else if(it.kind==='routine'){
     tag='🔁'; m = linkedRoutine(it) ? `<span>${routineCountIn(it.routineId,b)}회 달성</span>` : '<span>습관으로 보내기 전</span>';
+  } else if(isCount(it)){ tag='🔢'; m = `<span class="${done?'gok':''}">${+it.cnt||0}/${it.goal}${esc(it.unit||'')}</span>`;
   } else { tag=''; m = done?'<span class="gok">✓ 완료</span>':''; }
   return `<div class="goal-cell ${done?'done':''}" onclick="editGoalItem(${si},${ii})">
     ${tag?`<span class="gk">${tag}</span>`:''}<div class="gt">${esc(it.text)}</div><div class="gm">${m}</div></div>`;
@@ -7532,6 +7550,7 @@ function goalHelpHtml(open){
   const body=`<ol>
       <li><b>영역</b>을 적어요 — 학급, 수업, 생기부, 업무, 나. 다섯 개 안팎이면 충분해요.</li>
       <li>영역마다 <b>할 일</b>을 한 줄씩 적고 Enter. 옆에 <b>날짜</b>를 넣으면 그날이 마감인 할 일로 할 일 탭에도 들어가요.</li>
+      <li><b>숫자로 쌓는 목표</b>는 끝에 숫자와 단위를 붙여요 — 예: <b>책 읽기 24권</b>, <b>학부모 상담 30회</b>. −/+ 로 세요.</li>
       <li>꼭 챙길 것은 눌러서 <b>할 일로 보내기</b>(할 일 탭) 또는 <b>습관으로 보내기</b>(홈·일간 습관). 평소처럼 체크하면 여기 막대가 자동으로 차요.</li>
       <li>3월 첫 주에 한 번 채우고, 한 달에 한 번 열어 보면 돼요.</li></ol>`;
   if(open) return `<div class="goal-help open">${body}</div>`;
@@ -7552,6 +7571,12 @@ function goalListHtml(b, subs){
       if(!it.text) return '';
       const done=itemDone(it);
       let left, tag='';
+      if(isCount(it)){
+        const c=+it.cnt||0, g=+it.goal, pc=Math.min(100,Math.round(c/g*100));
+        return `<div class="ga-item ga-count ${done?'done':''}" onclick="editGoalItem(${si},${ii})" title="눌러서 고치기">
+          <span class="ga-ic">🔢</span><span class="tx">${esc(it.text)}<i class="gc-bar"><b style="width:${pc}%"></b></i></span>
+          <span class="gc-ctl" onclick="event.stopPropagation()"><button onclick="goalCount(${si},${ii},-1)" ${c<=0?'disabled':''}>−</button><b>${c}/${g}${esc(it.unit||'')}</b><button onclick="goalCount(${si},${ii},1)">+</button></span></div>`;
+      }
       if(it.kind==='routine'){
         left=`<span class="ga-ic">🔁</span>`;
         tag=`<span class="ga-tag">${linkedRoutine(it)?routineCountIn(it.routineId,b)+'회':'습관 연결 전'}</span>`;
@@ -7607,7 +7632,11 @@ window.goalAddKey = async function(e, si){
       }catch(err){ toast('할 일 저장 실패: '+err.message, true); return; }
       dEl.value=''; if(eEl) eEl.value=''; if(tEl) tEl.value='';
     }
-    subs[si].items[f]={text, kind:taskId?'task':'memo', done:false, taskId, routineId:''}; window._gFocus='gAdd_'+si;
+    const pc=taskId?null:parseGoalCount(text);
+    subs[si].items[f]= pc ? {text:pc.name, kind:'memo', done:false, taskId:'', routineId:'', goal:pc.goal, unit:pc.unit, cnt:0}
+                          : {text, kind:taskId?'task':'memo', done:false, taskId, routineId:''};
+    window._gFocus='gAdd_'+si;
+    if(pc) toast(`🔢 숫자 목표: ${pc.name} 0/${pc.goal}${pc.unit} · + 를 눌러 쌓아요`);
     if(taskId) toast(`📋 할 일에도 넣었어요 (${st===en?`${+st.slice(5,7)}/${+st.slice(8)} 하루`:`${+en.slice(5,7)}/${+en.slice(8)} 마감`}${tm?' '+tm:''})`);
   }
   e.target.value='';
@@ -7642,6 +7671,14 @@ window.goalExample = async function(id){
     }
     toast('✨ 예시를 채웠어요. 고치고 지우면서 쓰세요');
   }catch(e){ toast('실패: '+e.message, true); }
+};
+// 숫자 목표 −/+
+window.goalCount = async function(si, ii, d){
+  const b=curGoalBoard(); if(!b) return;
+  const subs=JSON.parse(JSON.stringify(b.subs)); const it=subs[si].items[ii];
+  const before=+it.cnt||0; it.cnt=Math.max(0, before+d);
+  await patchBoard(b, {subs});
+  if(d>0 && before<+it.goal && it.cnt>=+it.goal) toast(`🎉 ${it.text} ${it.goal}${it.unit||''} 달성!`);
 };
 // 목록 보기에서 바로 체크
 window.toggleGoalItem = async function(si, ii){
@@ -7711,7 +7748,7 @@ window.editGoalItem = function(si, ii){
   document.getElementById('gcTitle').textContent=`세부목표 · ${b.subs[si].text}`;
   document.getElementById('gcLabel').textContent='내용';
   document.getElementById('gcText').placeholder='예: 공개수업 지도안 완성, 주 3회 홈트';
-  document.getElementById('gcText').value=it.text||'';
+  document.getElementById('gcText').value=isCount(it)?`${it.text} ${it.goal}${it.unit||''}`:(it.text||'');
   document.getElementById('gcItemPart').style.display='';
   document.getElementById('gcClear').style.display = it.text ? 'block' : 'none';
   document.getElementById('gcClear').textContent='칸 비우기';
@@ -7764,6 +7801,9 @@ async function commitGoalCell(extra){
   const it=subs[g.si].items[g.ii];
   const prevKind=it.kind;
   it.text=text; it.kind=g.k; it.done=g.k==='memo'?g.done:it.done;
+  if(g.k==='memo'){ const pc=parseGoalCount(text);
+    if(pc){ it.text=pc.name; it.goal=pc.goal; it.unit=pc.unit; it.cnt=Math.min(+it.cnt||0, pc.goal); }
+    else if(it.goal){ it.goal=0; } }
   // 종류를 바꾸면 기존 연결은 끊음 (할 일·루틴 자체는 남김)
   if(prevKind!==g.k){ if(g.k!=='task') it.taskId=''; if(g.k!=='routine') it.routineId=''; }
   Object.assign(it, extra||{});
