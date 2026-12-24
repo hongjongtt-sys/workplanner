@@ -495,6 +495,27 @@ body.home-mode .content{padding:0;overflow:visible}
 .goal-start small{color:var(--text-dim);font-size:11.5px}
 .goal-start.small{margin:6px auto 14px}
 .goal-areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+.habit-box{border:1px solid var(--border);border-radius:14px;padding:12px;background:rgba(255,255,255,.04);margin:0 0 14px}
+.hb-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hb-top b{font-size:15px}.hb-top .btn{margin-left:auto}
+.hb-nav{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
+.hb-nav button{background:none;border:1px solid var(--border);color:inherit;border-radius:6px;padding:1px 7px;cursor:pointer}
+.hb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hb-grid{display:inline-block;min-width:100%}
+.hb-row{display:flex;align-items:center;gap:3px;margin-bottom:4px}
+.hb-name{position:sticky;left:0;z-index:1;flex:0 0 130px;font-size:13px;background:#1c1e28;padding-right:6px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-name{align-self:stretch;box-shadow:6px 0 6px -4px rgba(0,0,0,.6)}
+.hb-name em{font-style:normal;font-size:11px;color:#ff8a65;margin-left:4px}
+.hb-d{flex:0 0 24px;text-align:center;font-size:11px;color:var(--text-muted);line-height:1.1}
+.hb-d i{display:block;font-style:normal;font-size:9px;opacity:.7}
+.hb-d.sun{color:#ff8a80}.hb-d.sat{color:#82b1ff}.hb-d.today{color:#ff8a65;font-weight:700}
+.hb-c{flex:0 0 24px;height:24px;border-radius:6px;background:rgba(255,255,255,.07);cursor:pointer;transition:.15s}
+.hb-c:hover{background:rgba(255,138,101,.3)}
+.hb-c.on{background:#ff7a59;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.hb-c.today{outline:2px solid rgba(255,138,101,.7);outline-offset:-2px}
+.hb-c.fut{opacity:.3;cursor:default}.hb-c.fut:hover{background:rgba(255,255,255,.07)}
+@media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
+.hb-note{font-size:11px;color:var(--text-muted);margin-top:6px}
 .ga-card{border:1px solid var(--border);border-radius:14px;padding:12px 12px 8px;background:rgba(255,255,255,.04)}
 .ga-card.add{border-style:dashed;padding:10px 12px}
 .ga-head{display:flex;align-items:baseline;gap:8px;cursor:pointer}
@@ -7477,6 +7498,7 @@ function goalHelpHtml(open){
 function goalListHtml(b, subs){
   const used=subs.map((x,i)=>[x,i]).filter(([x])=>x.text);
   let h=goalSkyHtml(b);
+  h+=habitHtml();
   h+=goalHelpHtml(false);
   if(!used.length){
     h+=`<div class="goal-start small"><p>아직 영역이 없어요.</p>
@@ -7777,6 +7799,45 @@ function renderHomeGoal(){
 
 // ── 매일 루틴 ─────────────────────────────────────────
 function routineKey(id,d){ return `${id}_${d}`; }
+// 습관 칸: 홈 '매일 루틴'과 같은 데이터(routines·routineChecks), 이 달 날짜를 눌러 체크
+function habitHtml(){
+  const t=getTodayStr(); let ym=window._habitYM||t.slice(0,7);
+  const [y,m]=ym.split('-').map(Number), last=new Date(y,m,0).getDate();
+  const WD='일월화수목금토';
+  let head='', rows='';
+  for(let d=1;d<=last;d++){ const w=new Date(y,m-1,d).getDay(), ds=dk(y,m,d);
+    head+=`<span class="hb-d ${w===0?'sun':w===6?'sat':''} ${ds===t?'today':''}">${d}<i>${WD[w]}</i></span>`; }
+  (window.routines||[]).forEach(r=>{
+    let cells='', n=0;
+    for(let d=1;d<=last;d++){ const ds=dk(y,m,d), on=!!window.routineChecks[routineKey(r.id,ds)], fut=ds>t;
+      if(on) n++;
+      cells+=`<span class="hb-c ${on?'on':''} ${fut?'fut':''} ${ds===t?'today':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}></span>`; }
+    rows+=`<div class="hb-row"><span class="hb-name">${esc(r.name)}<em>${n}일</em></span>${cells}</div>`;
+  });
+  // 폰에선 오늘 칸이 보이게 옆으로 밀어 둠
+  setTimeout(()=>{ const sc=document.querySelector('.hb-scroll'), td=sc&&sc.querySelector('.hb-d.today');
+    if(sc&&td&&sc.scrollWidth>sc.clientWidth) sc.scrollLeft=Math.max(0, td.offsetLeft-sc.clientWidth+60); },0);
+  return `<div class="habit-box">
+    <div class="hb-top"><b>🔁 습관</b><span class="hb-nav"><button onclick="habitMonth(-1)">◀</button><span>${y}년 ${m}월</span><button onclick="habitMonth(1)">▶</button></span>
+      <button class="btn btn-sm" onclick="addRoutine()">+ 습관 추가</button></div>
+    ${rows?`<div class="hb-scroll"><div class="hb-grid"><div class="hb-row hb-head"><span class="hb-name"></span>${head}</div>${rows}</div></div>
+      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 홈 '매일 루틴'과 같은 목록이에요</div>`
+      :`<div class="hb-note">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`}
+  </div>`;
+}
+window.habitMonth = function(dlt){
+  const t=getTodayStr(); let [y,m]=(window._habitYM||t.slice(0,7)).split('-').map(Number);
+  m+=dlt; if(m<1){m=12;y--;} if(m>12){m=1;y++;}
+  window._habitYM=`${y}-${String(m).padStart(2,'0')}`; renderGoal();
+};
+window.toggleHabit = async function(id, ds){
+  if(ds>getTodayStr()) return;
+  const k=routineKey(id, ds);
+  try{
+    if(window.routineChecks[k]) await deleteDoc(doc(db,ROUTINE_CHK_COL,k));
+    else await setDoc(doc(db,ROUTINE_CHK_COL,k), {routineId:id, date:ds});
+  }catch(e){ toast('오류: '+e.message, true); }
+};
 function routineStreak(id){
   let n=0; const d=new Date();
   for(;;){
