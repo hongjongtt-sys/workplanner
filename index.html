@@ -2147,9 +2147,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
         <div id="ttStatus" style="font-size:11px;color:var(--text-dim)"></div>
       </div>
       <div class="tt-toolbar">
-        <button class="btn btn-ghost btn-sm" onclick="changeTtYear(-1)">‹</button>
         <span style="font-weight:700;font-size:14px" id="ttYearLabel"></span>
-        <button class="btn btn-ghost btn-sm" onclick="changeTtYear(1)">›</button>
         <span style="width:8px"></span>
         <button class="filter-chip active" id="ttSem1" onclick="setTtSemester(1)">1학기</button>
         <button class="filter-chip" id="ttSem2" onclick="setTtSemester(2)">2학기</button>
@@ -2324,7 +2322,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
     <div class="arch-body">
       <div class="arch-step">
         <b>1. 이번 학년도 기록 받아 두기</b>
-        <p>수업 반·진도, 학생 명단·학생카드, 상벌점, 체크리스트, 동아리를 파일 하나로 받아요. 3월에 새 반·학생을 넣기 전에 받아 두세요. 시간표·출결·일간 기록·할 일은 해마다 그대로 남아서 넣지 않아요.</p>
+        <p>수업 반·진도, 학생 명단·학생카드, 상벌점, 체크리스트, 동아리를 파일 하나로 받아요. 3월에 새 반·학생을 넣기 전에 받아 두세요. 시간표·출결·일간 기록·할 일은 해마다 그대로 남아서 넣지 않아요(파일을 열면 시간표도 그해 것으로 보여요).</p>
         <button class="btn btn-primary btn-sm" id="archDlBtn" onclick="archDownload()">⬇ 파일 받기</button>
       </div>
       <div class="arch-step">
@@ -2924,7 +2922,8 @@ window.currentFilter = 'all';
 window.calDate = new Date();
 window.currentClassId = null;
 window.ttYear = (new Date().getMonth()+1) < 3 ? new Date().getFullYear()-1 : new Date().getFullYear();
-window.ttSemester = 1;
+// 오늘 날짜의 학기로 시작 (방학이면 3~7월=1학기, 그 밖=2학기)
+window.ttSemester = (()=>{ const m=new Date().getMonth()+1; return (m>=3&&m<=7)?1:2; })();
 let classMemoTimer = {}, ttSaveTimer = null;
 
 function pad2(n){ return String(n).padStart(2,'0'); }
@@ -4888,6 +4887,10 @@ function ttClassLabel(cell){
   return cell.g||cell.c||'';
 }
 function renderTimetable(){
+  if(!window._ttSemPicked && window.semRanges && Object.keys(window.semRanges).length){
+    window._ttSemPicked=true; const se=semesterOf(getTodayStr()); if(se&&se.schoolYear===window.ttYear) window.ttSemester=se.semester; }
+  document.getElementById('ttSem1').classList.toggle('active', window.ttSemester===1);
+  document.getElementById('ttSem2').classList.toggle('active', window.ttSemester===2);
   const key=ttKey(window.ttYear, window.ttSemester);
   const data=window.timetables[key]||{};
   const lbl=document.getElementById('ttYearLabel');
@@ -6586,6 +6589,9 @@ window.archOpenFile = async function(f){
 };
 function archApply(){
   window.currentStudentId=null; window.currentClassId=null;
+  // 시간표는 학년도별로 저장돼 있어서, 보관 파일을 보는 동안엔 그 학년도 시간표를 보여 줌
+  window.ttYear = window.__arch ? +window.__arch.year : schoolYear();
+  if(isActive('timetable')) renderTimetable();
   ARCH_COLS.forEach(c=>{ const cb=window.__snapCb[c]; if(!cb) return;
     try{ cb(window.__arch?archSnap(c):(window.__liveSnap[c]||archSnap('__none'))); }catch(e){ console.warn(c,e); } });
 }
