@@ -760,6 +760,13 @@ body.arch-on{outline:4px solid #8e6bb8;outline-offset:-4px}
 .type-btn.active{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
 .type-btn.active small{color:var(--accent);opacity:.75}
 .modal.is-event .task-only{display:none}
+.modal:not(.is-event) .ev-only{display:none}
+.rep-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rep-days{display:flex;gap:4px}
+.rep-days button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer;font-size:12px}
+.rep-days button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.rep-lab{font-size:12px;color:var(--text-dim)}
+.rep-hint{font-size:11px;color:var(--text-dim)}
 .badge-event{background:#ede9fe;color:#6d28d9}
 
 /* CLUB */
@@ -2296,9 +2303,22 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       </div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">시작일</label><input type="date" class="form-input" id="fStart"></div>
+      <div class="form-group"><label class="form-label">시작일</label><input type="date" class="form-input" id="fStart" onchange="if(document.getElementById('fRepeat').value)renderRepeatUI(false)"></div>
       <div class="form-group"><label class="form-label">마감일</label><input type="date" class="form-input" id="fDeadline"></div>
       <div class="form-group" style="max-width:130px"><label class="form-label">시간 (선택)</label><input type="time" class="form-input" id="fTime"></div>
+    </div>
+    <div class="form-group ev-only">
+      <label class="form-label">반복</label>
+      <div class="rep-row">
+        <select class="form-select" id="fRepeat" onchange="renderRepeatUI(true)" style="max-width:130px">
+          <option value="">반복 안 함</option><option value="weekly">매주</option><option value="monthly">매월</option><option value="yearly">매년</option>
+        </select>
+        <span class="rep-days" id="fRepDays"></span>
+      </div>
+      <div class="rep-row" id="fRepUntilRow">
+        <span class="rep-lab">끝나는 날</span><input type="date" class="form-input" id="fRepUntil" style="max-width:170px">
+        <span class="rep-hint" id="fRepHint"></span>
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">기간 표시</label>
@@ -3263,7 +3283,68 @@ function taskRange(t){
   if(s&&e&&s>e){ const x=s; s=e; e=x; }
   return [s,e];
 }
+// ── 반복 일정 ── repeat:{type:'weekly'|'monthly'|'yearly', days:[0~6](매주), until:'YYYY-MM-DD'(없으면 계속)}
+// 한 번의 길이는 시작일~마감일 그대로, 반복마다 같은 길이로 옮겨 씀
+const isRepeat=t=>!!(t&&t.repeat&&t.repeat.type);
+function repStartsOn(t, ds){   // ds가 반복이 시작되는 날인지
+  const r=t.repeat, [s]=taskRange(t);
+  if(!s || ds<s || (r.until && ds>r.until)) return false;
+  if(r.type==='weekly'){ const days=(r.days&&r.days.length)?r.days:[new Date(s+'T00:00:00').getDay()]; return days.includes(new Date(ds+'T00:00:00').getDay()); }
+  if(r.type==='monthly') return ds.slice(8)===s.slice(8);
+  if(r.type==='yearly') return ds.slice(5)===s.slice(5);
+  return false;
+}
+function repOccOn(t, ds){      // ds를 덮는 반복 회차의 시작일 (없으면 '')
+  const [s,e]=taskRange(t), dur=Math.max(0,dayDiff(s,e));
+  for(let k=0;k<=Math.min(dur,62);k++){ const d0=addDaysStr(ds,-k); if(repStartsOn(t,d0)) return d0; }
+  return '';
+}
+// 그 날 기준의 [시작,끝] (반복이면 그 회차)
+function taskRangeOn(t, ds){
+  if(!isRepeat(t)) return taskRange(t);
+  const [s,e]=taskRange(t), o=repOccOn(t,ds); if(!o) return taskRange(t);
+  return [o, addDaysStr(o, Math.max(0,dayDiff(s,e)))];
+}
+function repNext(t, from){     // from 이후 첫 회차 시작일 (1년 반 안)
+  for(let k=0;k<550;k++){ const d=addDaysStr(from,k); if(repStartsOn(t,d)) return d; }
+  return '';
+}
+function repLabel(r){
+  if(!r||!r.type) return '';
+  const W='일월화수목금토';
+  const base = r.type==='weekly' ? '매주 '+((r.days&&r.days.length)?r.days.slice().sort().map(d=>W[d]).join('·'):'')
+             : r.type==='monthly' ? '매월' : '매년';
+  return '🔁 '+base+(r.until?` ~${+r.until.slice(5,7)}/${+r.until.slice(8)}`:'');
+}
+function fillRepeatUI(r){
+  document.getElementById('fRepeat').value=(r&&r.type)||'';
+  document.getElementById('fRepUntil').value=(r&&r.until)||'';
+  window._repDays=(r&&r.days)?r.days.slice():null;
+  renderRepeatUI(false);
+}
+window.renderRepeatUI = function(changed){
+  const type=document.getElementById('fRepeat').value, st=document.getElementById('fStart').value||getTodayStr();
+  const W='일월화수목금토', box=document.getElementById('fRepDays');
+  if(type==='weekly'){
+    if(!window._repDays||!window._repDays.length) window._repDays=[new Date(st+'T00:00:00').getDay()];
+    box.innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" class="${window._repDays.includes(d)?'on':''}" onclick="toggleRepDay(${d})">${W[d]}</button>`).join('');
+  } else box.innerHTML='';
+  document.getElementById('fRepUntilRow').style.display=type?'':'none';
+  const [,m,d]=st.split('-').map(Number);
+  document.getElementById('fRepHint').textContent = !type?'' : (type==='monthly'?`매월 ${d}일`:type==='yearly'?`매년 ${m}월 ${d}일`:'고른 요일마다')+' · 시작일부터, 비우면 계속';
+};
+window.toggleRepDay = function(d){
+  const a=window._repDays||[]; const i=a.indexOf(d); if(i>=0){ if(a.length>1) a.splice(i,1); } else a.push(d);
+  window._repDays=a; renderRepeatUI(false);
+};
+function readRepeatUI(){
+  const type=document.getElementById('fRepeat').value; if(!type) return null;
+  const r={type, until:document.getElementById('fRepUntil').value||''};
+  if(type==='weekly') r.days=(window._repDays||[]).slice().sort();
+  return r;
+}
 function taskCoversDate(t, dateStr){
+  if(isRepeat(t)) return !!repOccOn(t, dateStr);
   const [s,e]=taskRange(t);
   if(!s || dateStr<s || dateStr>e) return false;
   // 기간 중간에 완료한 할 일은 완료한 날까지만 표시 (시작 전에 끝냈으면 시작일에만)
@@ -3387,9 +3468,9 @@ function renderCalendar(){
       <div class="cal-date"><span style="${dateClr}">${d}</span>${hasNote?'<span class="cal-note-mark">📝</span>':''}</div>
       ${hol?`<div class="cal-hol ${hkind==='event'?'evt':''}">${esc(hol)}</div>`:''}
       ${shown.map(t=>{
-        const [s,e]=taskRange(t);
+        const [s,e]=taskRangeOn(t,key);
         const ev=isEvent(t);
-        const marker = ev ? '📌 ' : s===e?'● ' : s===key?'▶ ' : e===key?'⏹ ' : '▬ ';
+        const marker = ev ? (isRepeat(t)?'🔁 ':'📌 ') : s===e?'● ' : s===key?'▶ ' : e===key?'⏹ ' : '▬ ';
         const c=ev?'var(--done)':prioColor(t.priority);
         const doneStyle = (!ev&&(t.status==='done'||t.skipped)) ? 'text-decoration:line-through;opacity:.55;' : '';
         const bold = ev?'font-weight:700;':'';
@@ -3502,7 +3583,7 @@ function renderYear(){
       const dots=(mk.evs.length?'<i class="e"></i>':'')+(mk.due.length?'<i class="t"></i>':'');
       cells+=`<div class="${cls}" onclick="yrPick('${ds}',1)"${tip?` title="${esc(tip)}"`:''}>${d}${dots?`<span class="yr-dots">${dots}</span>`:''}</div>`;
       if(hol) list.push(`<div class="${hk==='event'?'v':'h'}" onclick="yrPick('${ds}')">${m}/${d} ${esc(hol)}</div>`);
-      mk.evs.forEach(t=>{ const [s]=taskRange(t); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(slotTitle(t))}</div>`); });
+      mk.evs.forEach(t=>{ const [s]=taskRangeOn(t,ds); if(s===ds || d===1) list.push(`<div class="e" onclick="yrPick('${ds}')">${m}/${d} ${esc(slotTitle(t))}</div>`); });
     }
     const more=list.length>3?`<div style="opacity:.7">+${list.length-3}개</div>`:'';
     return `<div class="daily-block yr-month">
@@ -3612,8 +3693,8 @@ function renderYrPanel(){
     const hol=holidayName(ds), hk=holidayKind(ds), mk=yrMarks(ds);
     const items=[]; let cont=false;
     if(hol) items.push(`<span class="${hk==='event'?'v':'h'}">${hk==='event'?'🏫':'🏖'} ${esc(hol)}</span>`);
-    mk.evs.forEach(t=>{ const [s,e]=taskRange(t);
-      if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}')">📌 ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
+    mk.evs.forEach(t=>{ const [s,e]=taskRangeOn(t,ds);
+      if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}')">${isRepeat(t)?'🔁':'📌'} ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
       else cont=true; });
     mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(slotTitle(t))}</span>`));
     if(ds===sel) items.push(`<input class="yt-in" id="ymIn" placeholder="${items.length?'+ 일정':'일정 적고 Enter'}" onkeydown="ymKey(event)" onclick="event.stopPropagation()">`);
@@ -4413,16 +4494,19 @@ function renderEventList(items){
   const noDate=[], up=[], past=[];
   items.forEach(t=>{
     const [s,e]=taskRange(t);
+    if(isRepeat(t)){ const nx=repNext(t,today); t._next=nx; if(nx) up.push(t); else past.push(t); return; }
     if(!s) noDate.push(t); else if(e<today) past.push(t); else up.push(t);
   });
-  const key=t=>taskRange(t)[0];
+  const key=t=>isRepeat(t)&&t._next?t._next:taskRange(t)[0];
   up.sort((a,b)=>key(a)<key(b)?-1:1); past.sort((a,b)=>key(a)<key(b)?1:-1);
   const card=(t,dim)=>{
     const [s,e]=taskRange(t);
     const swapped=t.start&&t.deadline&&t.start>t.deadline;
+    const rp=isRepeat(t);
     const when = !s ? `<span class="deadline-text overdue">⚠️ 날짜 없음 — 달력에 표시되지 않습니다</span>`
+      : rp ? `<span class="deadline-text">${repLabel(t.repeat)}${t._next?` · 다음 ${fmt(t._next)}`:' · 끝남'}</span>`
       : `<span class="deadline-text">📅 ${fmt(s)}${e&&e!==s?' ~ '+fmt(e):''}</span>`;
-    const dday = s&&e>=today ? (s<=today?'진행 중':`D-${daysUntil(s)}`) : '';
+    const dday = rp ? (t._next?(t._next===today?'오늘':`D-${daysUntil(t._next)}`):'') : s&&e>=today ? (s<=today?'진행 중':`D-${daysUntil(s)}`) : '';
     return `<div class="task-card p-done" style="${dim?'opacity:.55':''}" onclick="editTask('${t.id}')">
       <div style="font-size:18px;text-align:center">📌</div>
       <div>
@@ -4441,7 +4525,7 @@ function renderEventList(items){
   // 지난 일정: 끝난 날 기준 연·월 아코디언 (이번 달만 기본으로 펼침)
   if(!window.evPastOpen) window.evPastOpen=new Set([today.slice(0,7)]);
   const by={};
-  past.forEach(t=>{ const k=taskRange(t)[1].slice(0,7); (by[k]=by[k]||[]).push(t); });
+  past.forEach(t=>{ const k=(isRepeat(t)&&t.repeat.until?t.repeat.until:taskRange(t)[1]).slice(0,7); (by[k]=by[k]||[]).push(t); });
   const pastHtml = past.length ? `<div style="font-size:12px;color:var(--text-dim);margin:14px 2px 8px">지난 일정 · ${past.length}</div>`
     + Object.keys(by).sort((a,b)=>a<b?1:-1).map(k=>{
         const open=window.evPastOpen.has(k);
@@ -4690,6 +4774,7 @@ window.openModal = function(){
   document.getElementById('fStart').value=d0;
   document.getElementById('fDeadline').value=onDaily ? d0 : '';
   document.getElementById('fTime').value='';
+  fillRepeatUI(null);
   if(onDaily && d0!==getTodayStr()){
     const [,mm,dd]=d0.split('-').map(Number);
     const wd='일월화수목금토'[new Date(d0+'T00:00:00').getDay()];
@@ -4728,6 +4813,7 @@ window.editTask = function(id){
   document.getElementById('deleteBtn').style.display='block';
   document.getElementById('doneBtn').style.display=t.status==='done'?'none':'';
   setTaskKind(t.kind==='event'?'event':'task');
+  fillRepeatUI(t.repeat);
   document.getElementById('overlay').classList.add('open');
 };
 window.closeModal = function(){ document.getElementById('overlay').classList.remove('open'); };
@@ -4752,6 +4838,8 @@ window.saveTask = async function(){
     assignee:document.getElementById('fAssignee').value.trim(),
     note:document.getElementById('fNote').value.trim(),
   };
+  data.repeat = isEv ? readRepeatUI() : null;
+  if(data.repeat && !data.start){ toast('반복 일정은 시작일이 있어야 해요', true); return; }
   if(data.start && data.deadline && data.start>data.deadline){
     const x=data.start; data.start=data.deadline; data.deadline=x;
     toast('↔️ 시작일과 종료일이 바뀌어 있어 순서를 바로잡았습니다', false, 3500);
