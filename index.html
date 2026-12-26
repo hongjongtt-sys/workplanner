@@ -9925,9 +9925,10 @@ window.acDaySave = function(force){
   toast(out===null?'기본표로 되돌렸어요':out.length?'저장했어요':'이 날 수업 없음으로 저장했어요');
 };
 // 기본표
-function acLoadTmpl(id){
+function acLoadTmpl(id, copyFrom){
   const a=window.ac; acModal.tmplId=id;
-  const t=a.templates[id]||{from:getTodayStr(),name:'',days:{}};
+  const src=copyFrom&&a.templates[copyFrom];
+  const t=a.templates[id]||{from:getTodayStr(),name:'',days:src?JSON.parse(JSON.stringify(src.days||{})):{}};
   const ids=Object.keys(a.templates).sort((x,y)=>(a.templates[x].from||'').localeCompare(a.templates[y].from||''));
   const tabs=ids.map(i=>`<button class="${i===id?'on':''}" onclick="acLoadTmpl('${i}')">${esc(a.templates[i].name||'기본표')} (${esc(a.templates[i].from||'?')}~)</button>`).join('')+`<button class="add" onclick="acLoadTmpl('t'+Date.now())">+ 새 기본표</button>`;
   const wd=acModal.tmplWd;
@@ -10052,6 +10053,12 @@ function acTmplForSem(y,s){
   for(const id in T){ const f=T[id].from; if(f&&f<=st&&(!best||f>T[best].from)) best=id; }
   return best;
 }
+// 그 기본표가 지난 학기에 시작한 것인지(방학 중에 미리 시작한 이번 학기 표는 이번 학기 것으로 봄)
+function acTmplInherited(id,y,s){
+  const f=(window.ac.templates[id]||{}).from||''; if(!f) return false;
+  const prevEnd = s===2 ? acSemRange(y,1)[1] : acSemRange(y-1,2)[1];
+  return f<=prevEnd;
+}
 function acTtTable(id){
   const t=window.ac.templates[id], days=t.days||{}, me=window.ac.myName;
   let maxP=0; for(const w in days) for(const p of days[w]) maxP=Math.max(maxP,p.p);
@@ -10074,9 +10081,16 @@ function acTtTable(id){
 }
 window.ttClsMode = function(m){ localStorage.setItem('wf_ttCls',m); renderTtImage(); };
 window.ttClsEdit = function(){
-  const y=window.ttYear, s=window.ttSemester, id=acTmplForSem(y,s);
+  const y=window.ttYear, s=window.ttSemester, id=acTmplForSem(y,s), st=acSemRange(y,s)[0];
   acOpen('tmpl');
-  if(id) acLoadTmpl(id);
+  if(id && acTmplInherited(id,y,s)){
+    // 지난 학기 표를 이어 쓰는 중이면, 그 표는 그대로 두고 복사해서 이번 학기용 새 기본표로 시작
+    const nid='t'+Date.now(); acLoadTmpl(nid, id);
+    const f=document.getElementById('acTmplFrom'); if(f) f.value=st;
+    const n=document.getElementById('acTmplName'); if(n) n.value=`${y} ${s}학기`;
+    toast('지난 표를 복사했어요. 바꿀 칸만 고치고 저장하면 이번 학기용으로 새로 저장돼요', false, 4500);
+  }
+  else if(id) acLoadTmpl(id);
   else { const nid='t'+Date.now(); acLoadTmpl(nid); const f=document.getElementById('acTmplFrom'); if(f) f.value=acSemRange(y,s)[0]; const n=document.getElementById('acTmplName'); if(n) n.value=`${s}학기`; }
 };
 function ttClsArea(el){
@@ -10090,7 +10104,7 @@ function ttClsArea(el){
   if(lab) lab.textContent='· 출결마감 기본표와 같은 표';
   const t=id?window.ac.templates[id]:null;
   el.innerHTML=(!window.ac.ready?'<div class="tt-cls-note">⏳ 불러오는 중...</div>'
-    : t?`<div class="tt-cls-note">${esc(t.name||'기본표')} · ${esc(t.from)}부터 · 여기서 고치면 출결마감에도 그대로 반영돼요</div>${acTtTable(id)}`
+    : t?`<div class="tt-cls-note">${esc(t.name||'기본표')} · ${esc(t.from)}부터 · ${acTmplInherited(id,window.ttYear,window.ttSemester)?'<b>지난 학기 표를 이어 쓰는 중</b> · ✏️ 편집하면 복사해서 이번 학기 표를 새로 만들어요(지난 표는 그대로)':'여기서 고치면 출결마감에도 그대로 반영돼요'}</div>${acTtTable(id)}`
     : '<div class="tt-cls-note" style="padding:18px 4px;text-align:center">이 학기의 학급 시간표(출결마감 기본표)가 없어요.<br>✏️ 편집을 눌러 요일별 과목·선생님을 넣어 주세요.</div>')
     +`<div class="tt-cls-tools"><button class="btn btn-primary btn-sm" onclick="ttClsEdit()">✏️ 편집</button><button class="btn btn-ghost btn-sm" onclick="ttClsMode('img')">🖼️ ${hasImg?'사진 보기':'사진 넣기'}</button></div>`;
   return true;
