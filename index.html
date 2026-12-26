@@ -4840,7 +4840,11 @@ const HOLIDAYS = {
   '2027-09-14':'추석 연휴', '2027-09-15':'추석', '2027-09-16':'추석 연휴',
   '2027-10-03':'개천절', '2027-10-04':'대체공휴일',
   '2027-10-09':'한글날', '2027-10-11':'대체공휴일',
-  '2027-12-25':'성탄절', '2027-12-27':'대체공휴일'
+  '2027-12-25':'성탄절', '2027-12-27':'대체공휴일',
+  // 2028: 2027학년도 겨울(1~2월)까지만
+  '2028-01-01':'신정',
+  '2028-01-26':'설날 연휴', '2028-01-27':'설날', '2028-01-28':'설날 연휴',
+  '2028-03-01':'삼일절'
 };
 // 표에 없는 연도용 — 날짜가 고정된 공휴일만 (음력 명절은 직접 지정 필요)
 const FIXED_HOLIDAYS = {
@@ -7110,7 +7114,7 @@ function attOn(dateStr){
 // ── 학년도 보관: 받기·열기·돌아가기 ──
 window.openArchModal = function(){ document.getElementById('archOverlay').classList.add('open'); };
 window.closeArchModal = function(){ document.getElementById('archOverlay').classList.remove('open'); };
-const ARCH_GROUPS=['class','student','merit','check','club','stunote'];
+const ARCH_GROUPS=['class','student','merit','check','club','stunote','attclose'];
 function archPlain(v){   // Firestore 시간 값을 글자로
   if(v&&typeof v==='object'){
     if(typeof v.toDate==='function') return {__ts:v.toDate().toISOString()};
