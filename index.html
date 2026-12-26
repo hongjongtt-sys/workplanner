@@ -2616,7 +2616,7 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
         <b>3. 새 학년 시작 (3월)</b>
         <p>먼저 1번 파일을 자동으로 받은 다음, 해마다 바뀌는 것만 비워요.<br>
         <span class="arch-tag del">비움</span> 수업 반·진도·반 메모·보강, 학생 명단·학생카드·메모, 상벌점, 체크리스트, 동아리(부원·활동·출결)<br>
-        <span class="arch-tag keep">그대로</span> 일정·할 일, 일간 기록, 출결, 출결마감, 목표·습관, 시간표(학년도별), 바로가기·사진</p>
+        <span class="arch-tag keep">그대로</span> 일정·할 일, 일간 기록, 출결, 출결마감, 목표·습관, 시간표(학년도별), 바로가기·사진, 우리 반 게시판의 상벌점</p>
         <button class="btn btn-ghost btn-sm arch-newbtn" onclick="archNewYear()">🧹 새 학년 시작</button>
       </div>
       <p class="arch-warn">파일에 학생 이름과 기록이 들어 있어요. 개인 컴퓨터나 학교 드라이브에만 두세요.</p>
@@ -5970,7 +5970,7 @@ function cbStudentNo(s){
 }
 let cbBusy=false, cbAgain=false;
 async function cbReconcile(){
-  if(window.__arch) return;
+  if(window.__arch || window.__newYearBusy) return;   // 새 학년 비우는 중엔 게시판과 맞추지 않음(게시판 기록은 건드리지 않음)
   if(!cbLinked() || !window.dataReady.students || !window.dataReady.merit) return;
   if(cbBusy){ cbAgain=true; return; }
   cbBusy=true;
@@ -7151,12 +7151,13 @@ window.archNewYear = async function(){
   await new Promise(r=>setTimeout(r,800));
   if(!confirm(`보관 파일(workflow_${y}_archive_${getTodayStr()}.json)이 다운로드 폴더에 받아졌나요?\n\n확인을 누르면 지금 비워요. 받아지지 않았으면 취소하세요.`)) return;
   const refs=[]; NEWYEAR_COLS.forEach(c=>{ const sn=window.__liveSnap[c]; if(sn) sn.docs.forEach(d=>refs.push(doc(db,c,d.id))); });
-  setSyncState('syncing');
+  setSyncState('syncing'); window.__newYearBusy=true;
   try{
     for(let i=0;i<refs.length;i+=400){ const b=writeBatch(db); refs.slice(i,i+400).forEach(r=>b.delete(r)); await b.commit(); }
     setSyncState('ok'); closeArchModal();
     toast(`🧹 ${refs.length}개 기록을 비웠어요. 새 학년 반과 학생을 넣어 주세요`, false, 5000);
   }catch(e){ console.error(e); setSyncState('error'); toast('비우기 실패: '+(e.code||e.message), true); }
+  finally{ window.__newYearBusy=false; }
 };
 window.archDrop = function(e){ e.preventDefault(); e.currentTarget.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) archOpenFile(f); };
 window.archOpenFile = async function(f){
