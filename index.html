@@ -1485,6 +1485,19 @@ body.has-photo .mobile-nav{background:rgba(12,15,22,.55);border-top-color:rgba(2
   backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%)}
 body.has-photo .modal{background:rgba(20,24,33,.86);border-color:rgba(255,255,255,.16);border-radius:22px}
 
+/* 출결마감도 배경 사진이 있으면 같은 유리 카드 (투명도 막대를 따름) */
+body.has-photo .ac-day:not(.empty),body.has-photo .ac-sum,body.has-photo .ac-empty,body.has-photo .ac-dwrap,body.has-photo .ac-allclear{
+  background:linear-gradient(160deg,rgba(255,255,255,var(--glass-hi,.14)),rgba(255,255,255,.04) 55%),rgba(16,20,28,var(--glass-a,.30));
+  border:1px solid rgba(255,255,255,.17);
+  backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 16px 40px rgba(0,0,0,.32)}
+body.has-photo .ac-day.alldone{background:linear-gradient(160deg,rgba(72,217,164,.22),rgba(72,217,164,.06) 55%),rgba(16,20,28,var(--glass-a,.30));border-color:rgba(72,217,164,.38)}
+body.has-photo .ac-day.none{opacity:.75}
+body.has-photo .ac-chip,body.has-photo .ac-seg,body.has-photo .ac-nav button,body.has-photo .ac-track{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+body.has-photo .ac-dt{--ac-s1:rgba(18,22,30,.9);--ac-s2:rgba(26,31,41,.94)}
+body.has-photo .ac-dc:not(.done){background:transparent}
+body.has-photo .ac-wk div{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+
 /* 배경 사진 설정 창 */
 .bg-prev{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#151922 center/cover no-repeat;
   border:1px solid var(--border);margin-bottom:14px}
@@ -1943,12 +1956,12 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
     <div class="tab" onclick="switchTab('year')">📆 연간</div>
     <div class="tab" onclick="switchTab('month')">📅 월간</div>
     <div class="tab" onclick="switchTab('daily')">📝 일간</div>
+    <div class="tab" onclick="switchTab('attclose')">🧾 출결마감</div>
     <div class="tab" onclick="switchTab('todo')">✅ 할 일</div>
     <div class="tab" onclick="switchTab('goal')">🧭 목표</div>
     <div class="tab" onclick="switchTab('class')">📖 수업 진도</div>
     <div class="tab" onclick="switchTab('student')">👤 학생카드</div>
     <div class="tab" onclick="switchTab('merit')">⚖️ 상벌점</div>
-    <div class="tab" onclick="switchTab('attclose')">🧾 출결마감</div>
     <div class="tab" onclick="switchTab('check')">☑️ 체크리스트</div>
     <div class="tab" onclick="switchTab('club')">🎯 동아리</div>
     <div class="tab" onclick="switchTab('timetable')">🕐 시간표</div>
@@ -2427,12 +2440,12 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
     <div class="mobile-tab" onclick="switchTab('year')"><div class="mobile-tab-icon">📆</div>연간</div>
     <div class="mobile-tab" onclick="switchTab('month')"><div class="mobile-tab-icon">📅</div>월간</div>
     <div class="mobile-tab" onclick="switchTab('daily')"><div class="mobile-tab-icon">📝</div>일간</div>
+    <div class="mobile-tab" onclick="switchTab('attclose')"><div class="mobile-tab-icon">🧾</div>마감</div>
     <div class="mobile-tab" onclick="switchTab('todo')"><div class="mobile-tab-icon">✅</div>할 일</div>
     <div class="mobile-tab" onclick="switchTab('goal')"><div class="mobile-tab-icon">🧭</div>목표</div>
     <div class="mobile-tab" onclick="switchTab('class')"><div class="mobile-tab-icon">📖</div>진도</div>
     <div class="mobile-tab" onclick="switchTab('student')"><div class="mobile-tab-icon">👤</div>학생</div>
     <div class="mobile-tab" onclick="switchTab('merit')"><div class="mobile-tab-icon">⚖️</div>상벌점</div>
-    <div class="mobile-tab" onclick="switchTab('attclose')"><div class="mobile-tab-icon">🧾</div>마감</div>
     <div class="mobile-tab" onclick="switchTab('check')"><div class="mobile-tab-icon">☑️</div>제출</div>
     <div class="mobile-tab" onclick="switchTab('club')"><div class="mobile-tab-icon">🎯</div>동아리</div>
     <div class="mobile-tab" onclick="switchTab('timetable')"><div class="mobile-tab-icon">🕐</div>시간표</div>
@@ -3617,7 +3630,7 @@ window.switchTab = async function(view){
   if(window.dirtyMemo) await flushMemo();
   document.querySelectorAll('.tab,.mobile-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  const map={home:0,year:1,month:2,week:2,daily:3,todo:4,goal:5,class:6,student:7,merit:8,attclose:9,check:10,club:11,timetable:12};
+  const map={home:0,year:1,month:2,week:2,daily:3,attclose:4,todo:5,goal:6,class:7,student:8,merit:9,check:10,club:11,timetable:12};
   document.querySelectorAll('.tab')[map[view]]?.classList.add('active');
   document.querySelectorAll('.mobile-tab')[map[view]]?.classList.add('active');
   document.getElementById('view-'+view).classList.add('active');
