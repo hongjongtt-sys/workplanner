@@ -546,6 +546,10 @@ body.dark-ui .dh-habit{background:rgba(255,138,101,.13);color:#ffab91}
 .arch-drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;font-size:13px;cursor:pointer;color:var(--text-muted)}
 .arch-drop.over,.arch-drop:hover{border-color:#ff8a65;color:#ffab91;background:rgba(255,138,101,.08)}
 .arch-warn{font-size:11.5px;color:#ffab91;margin:0}
+.arch-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin:3px 4px 0 0}
+.arch-tag.del{background:rgba(248,113,113,.18);color:#fca5a5}
+.arch-tag.keep{background:rgba(52,211,153,.16);color:#6ee7b7}
+.arch-newbtn{border-color:rgba(248,113,113,.5)!important;color:#fca5a5!important}
 .arch-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:190;display:flex;align-items:center;gap:12px;
   background:#5a3f72;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 8px 7px 16px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .arch-bar button{background:#ff7a59;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:12.5px}
@@ -769,6 +773,12 @@ body.arch-on{outline:4px solid #8e6bb8;outline-offset:-4px}
 .rep-lunar{display:none;align-items:center;gap:5px}
 .rep-lunar .form-select{width:auto;min-width:64px;padding:6px 8px}
 .rep-hint{font-size:11px;color:var(--text-dim)}
+.rep-skip{margin-top:4px;padding:8px 10px;border:1px dashed var(--border);border-radius:10px}
+.rep-skip .rep-row:last-child{margin-bottom:0}
+.rep-skiplist{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.rep-skiplist:empty{display:none}
+.rep-skipchip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;padding:2px 4px 2px 8px;border-radius:99px;background:rgba(248,113,113,.14);color:var(--text)}
+.rep-skipchip button{border:0;background:none;color:var(--text-dim);cursor:pointer;font-size:11px;padding:0 3px;text-decoration:none}
 .badge-event{background:#ede9fe;color:#6d28d9}
 
 /* CLUB */
@@ -2508,6 +2518,13 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
         <span class="rep-lab">끝나는 날</span><input type="date" class="form-input" id="fRepUntil" style="max-width:170px">
         <span class="rep-hint" id="fRepHint"></span>
       </div>
+      <div class="rep-skip" id="fRepSkip" style="display:none">
+        <div class="rep-row"><span class="rep-lab">이 날만</span><input type="date" class="form-input" id="fSkipDate" style="max-width:170px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="repSkipOne()">🚫 빼기</button></div>
+        <div class="rep-row"><span class="rep-lab">다른 날로</span><input type="date" class="form-input" id="fMoveDate" style="max-width:170px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="repMoveOne()">📅 옮기기</button></div>
+        <div class="rep-skiplist" id="fSkipList"></div>
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">기간 표시</label>
@@ -2594,6 +2611,13 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
           <input type="file" accept=".json,application/json" onchange="archOpenFile(this.files[0]);this.value=''" hidden>
           📂 파일을 끌어 놓거나 눌러서 고르기
         </label>
+      </div>
+      <div class="arch-step arch-new">
+        <b>3. 새 학년 시작 (3월)</b>
+        <p>먼저 1번 파일을 자동으로 받은 다음, 해마다 바뀌는 것만 비워요.<br>
+        <span class="arch-tag del">비움</span> 수업 반·진도·반 메모·보강, 학생 명단·학생카드·메모, 상벌점, 체크리스트, 동아리(부원·활동·출결)<br>
+        <span class="arch-tag keep">그대로</span> 일정·할 일, 일간 기록, 출결, 출결마감, 목표·습관, 시간표(학년도별), 바로가기·사진</p>
+        <button class="btn btn-ghost btn-sm arch-newbtn" onclick="archNewYear()">🧹 새 학년 시작</button>
       </div>
       <p class="arch-warn">파일에 학생 이름과 기록이 들어 있어요. 개인 컴퓨터나 학교 드라이브에만 두세요.</p>
     </div>
@@ -3510,6 +3534,7 @@ function lunarOf(ds){
 function repStartsOn(t, ds){   // ds가 반복이 시작되는 날인지
   const r=t.repeat, [s]=taskRange(t);
   if(!s || ds<s || (r.until && ds>r.until)) return false;
+  if(r.skip && r.skip.includes(ds)) return false;   // '이 날만 빼기'한 회차
   if(r.type==='lunar'){
     const L=lunarOf(ds); if(!L||L.leap||L.m!==+r.lm) return false;
     if(L.d===+r.ld) return true;
@@ -3941,7 +3966,7 @@ function renderYrPanel(){
     const items=[]; let cont=false;
     if(hol) items.push(`<span class="${hk==='event'?'v':'h'}">${hk==='event'?'🏫':'🏖'} ${esc(hol)}</span>`);
     mk.evs.forEach(t=>{ const [s,e]=taskRangeOn(t,ds);
-      if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}')">${isRepeat(t)?'🔁':'📌'} ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
+      if(s===ds || d===1 && s<ds) items.push(`<span class="e" onclick="event.stopPropagation();editTask('${t.id}','${ds}')">${isRepeat(t)?'🔁':'📌'} ${esc(slotTitle(t))}${e&&e!==s?` <i>~${+e.slice(5,7)}/${+e.slice(8)}</i>`:''}</span>`);
       else cont=true; });
     mk.due.forEach(t=>items.push(`<span class="t ${t.status==='done'?'done':''}" onclick="event.stopPropagation();editTask('${t.id}')">✅ ${esc(slotTitle(t))}</span>`));
     if(ds===sel) items.push(`<input class="yt-in" id="ymIn" placeholder="${items.length?'+ 일정':'일정 적고 Enter'}" onkeydown="ymKey(event)" onclick="event.stopPropagation()">`);
@@ -4066,7 +4091,7 @@ function renderWeek(){
       const body = wkLinesHtml(date,s.f,text)+`<input class="wk-add" id="wkadd_${date}_${s.f}" placeholder="${s.add}" onkeydown="wkAddKey(event,'${date}','${s.f}')">`;
       return `<div class="wk-sec"><button class="wk-lab ${s.cls}" onclick="wkStartEdit('${date}','${s.f}')" title="눌러서 이 칸 전체 고치기">${s.lab}</button>${body}</div>`;
     }).join('');
-    const taskHtml = evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(slotTitle(t))}</span></div>`).join('')
+    const taskHtml = evs.map(t=>`<div class="wk-task" onclick="editTask('${t.id}','${date}')"><span style="font-size:11px">📌</span><span class="t" style="font-weight:600">${esc(slotTitle(t))}</span></div>`).join('')
       + tks.map(t=>{ const dn2=t.status==='done';
         return `<div class="wk-task" onclick="editTask('${t.id}')">
           <div class="mini-check ${dn2?'checked':''}" onclick="toggleDone(event,'${t.id}')">${dn2?'✓':''}</div>
@@ -4350,7 +4375,7 @@ function renderDailyTasks(){
   if(!all.length){ el.innerHTML=`<div style="text-align:center;padding:16px;color:var(--text-dim);font-size:12px">이 날 등록된 할 일이 없습니다</div>`; return; }
   let html='';
   if(events.length){
-    html += events.map(t=>`<div class="dtask" style="background:var(--done-bg);border-color:#ddd6fe" onclick="editTask('${t.id}')">
+    html += events.map(t=>`<div class="dtask" style="background:var(--done-bg);border-color:#ddd6fe" onclick="editTask('${t.id}','${window.dailyDate}')">
       <div style="flex-shrink:0;font-size:15px;margin-top:1px">📌</div>
       <div style="flex:1;min-width:0">
         <div class="dtask-title" style="font-weight:600">${esc(slotTitle(t))}</div>
@@ -5022,6 +5047,7 @@ window.openModal = function(){
   document.getElementById('fDeadline').value=onDaily ? d0 : '';
   document.getElementById('fTime').value='';
   fillRepeatUI(null);
+  renderRepSkip(null);
   if(onDaily && d0!==getTodayStr()){
     const [,mm,dd]=d0.split('-').map(Number);
     const wd='일월화수목금토'[new Date(d0+'T00:00:00').getDay()];
@@ -5040,8 +5066,9 @@ window.openModal = function(){
   document.getElementById('overlay').classList.add('open');
   setTimeout(()=>document.getElementById('fTitle').focus(),100);
 };
-window.editTask = function(id){
+window.editTask = function(id, ds){
   const t=window.tasks.find(x=>x.id===id); if(!t) return;
+  window._editDs=ds||'';
   window.editId=id;
   document.getElementById('modalTitle').textContent='업무 편집';
   document.getElementById('fTitle').value=t.title||'';
@@ -5061,7 +5088,53 @@ window.editTask = function(id){
   document.getElementById('doneBtn').style.display=t.status==='done'?'none':'';
   setTaskKind(t.kind==='event'?'event':'task');
   fillRepeatUI(t.repeat);
+  renderRepSkip(t);
   document.getElementById('overlay').classList.add('open');
+};
+// ── 반복 일정의 한 회차만 빼기 / 옮기기 (repeat.skip: 뺀 회차 시작일 목록) ──
+function renderRepSkip(t){
+  const box=document.getElementById('fRepSkip');
+  if(!t || !isRepeat(t) || t.kind!=='event'){ box.style.display='none'; return; }
+  box.style.display='';
+  const ds=window._editDs, occ=ds?repOccOn(t,ds):'';
+  document.getElementById('fSkipDate').value = occ || repNext(t, getTodayStr()) || '';
+  document.getElementById('fMoveDate').value = '';
+  const sk=(t.repeat.skip||[]).slice().sort();
+  document.getElementById('fSkipList').innerHTML = sk.length
+    ? '<span class="rep-lab">뺀 날</span>'+sk.map(d=>`<span class="rep-skipchip"><s>${+d.slice(5,7)}/${+d.slice(8)}</s><button type="button" title="다시 넣기" onclick="repUnskip('${d}')">✕</button></span>`).join('')
+    : '';
+}
+async function repSetSkip(t, arr, msg){
+  try{ await updateDoc(doc(db,COL,t.id), {repeat:{...t.repeat, skip:arr}}); toast(msg); }
+  catch(e){ toast('저장 실패: '+e.message, true); throw e; }
+}
+window.repSkipOne = async function(){
+  const t=window.tasks.find(x=>x.id===window.editId); if(!t||!isRepeat(t)) return;
+  const d=document.getElementById('fSkipDate').value;
+  if(!d || !repStartsOn(t,d)){ toast('그 날은 이 일정이 반복되는 날이 아니에요', true); return; }
+  closeModal();
+  await repSetSkip(t, [...new Set([...(t.repeat.skip||[]), d])], `🚫 ${+d.slice(5,7)}/${+d.slice(8)} 한 번만 뺐어요`);
+};
+window.repMoveOne = async function(){
+  const t=window.tasks.find(x=>x.id===window.editId); if(!t||!isRepeat(t)) return;
+  const d=document.getElementById('fSkipDate').value, to=document.getElementById('fMoveDate').value;
+  if(!d || !repStartsOn(t,d)){ toast('그 날은 이 일정이 반복되는 날이 아니에요', true); return; }
+  if(!to){ toast('옮길 날짜를 골라 주세요', true); return; }
+  const [s,e]=taskRange(t), dur=Math.max(0,dayDiff(s,e));
+  const copy={title:t.title, kind:'event', priority:t.priority||'MID', category:t.category||'', start:to, deadline:addDaysStr(to,dur),
+    time:t.time||'', status:'event', span:t.span||'all', progress:0, alarm:t.alarm||0, assignee:t.assignee||'', note:t.note||'',
+    repeat:null, movedFrom:t.id, createdAt:serverTimestamp()};
+  closeModal();
+  try{
+    await repSetSkip(t, [...new Set([...(t.repeat.skip||[]), d])], `📅 ${+d.slice(5,7)}/${+d.slice(8)} → ${+to.slice(5,7)}/${+to.slice(8)} 옮겼어요`);
+    await addDoc(collection(db,COL), copy);
+  }catch(e){}
+};
+window.repUnskip = async function(d){
+  const t=window.tasks.find(x=>x.id===window.editId); if(!t||!isRepeat(t)) return;
+  const arr=(t.repeat.skip||[]).filter(x=>x!==d);
+  await repSetSkip(t, arr, `↩️ ${+d.slice(5,7)}/${+d.slice(8)} 다시 넣었어요`);
+  renderRepSkip({...t, repeat:{...t.repeat, skip:arr}});
 };
 window.closeModal = function(){ document.getElementById('overlay').classList.remove('open'); };
 window.closeOutside = function(e){ if(e.target===document.getElementById('overlay')) closeModal(); };
@@ -5086,6 +5159,7 @@ window.saveTask = async function(){
     note:document.getElementById('fNote').value.trim(),
   };
   data.repeat = isEv ? readRepeatUI() : null;
+  if(data.repeat && window.editId){ const old=window.tasks.find(x=>x.id===window.editId); if(old&&old.repeat&&old.repeat.skip&&old.repeat.skip.length) data.repeat.skip=old.repeat.skip.slice(); }
   if(data.repeat && !data.start){ toast('반복 일정은 시작일이 있어야 해요', true); return; }
   if(data.start && data.deadline && data.start>data.deadline){
     const x=data.start; data.start=data.deadline; data.deadline=x;
@@ -7067,6 +7141,23 @@ window.archDownload = async function(){
   btn.disabled=false; btn.textContent='⬇ 파일 받기';
   toast(`📦 ${y}학년도 기록 ${n}개를 파일로 받았어요`);
 };
+// 새 학년 시작: 보관 파일을 먼저 받고, 학년도 구분이 없는 기록만 비움 (출결마감 attClose는 남김)
+const NEWYEAR_COLS=ARCH_COLS.filter(c=>c!=='attClose');
+window.archNewYear = async function(){
+  if(window.__arch){ toast('지금은 지난 학년도를 보는 중이에요. 올해로 돌아간 뒤 해 주세요', true); return; }
+  const y=schoolYear();
+  if(prompt(`${y}학년도의 수업 반·진도, 학생 명단·학생카드, 상벌점, 체크리스트, 동아리 기록을 비워요.\n먼저 보관 파일을 받아요. 비운 기록은 그 파일로만 다시 볼 수 있어요.\n\n계속하려면  새 학년  이라고 적어 주세요.`)?.trim()!=='새 학년') return;
+  await archDownload();
+  await new Promise(r=>setTimeout(r,800));
+  if(!confirm(`보관 파일(workflow_${y}_archive_${getTodayStr()}.json)이 다운로드 폴더에 받아졌나요?\n\n확인을 누르면 지금 비워요. 받아지지 않았으면 취소하세요.`)) return;
+  const refs=[]; NEWYEAR_COLS.forEach(c=>{ const sn=window.__liveSnap[c]; if(sn) sn.docs.forEach(d=>refs.push(doc(db,c,d.id))); });
+  setSyncState('syncing');
+  try{
+    for(let i=0;i<refs.length;i+=400){ const b=writeBatch(db); refs.slice(i,i+400).forEach(r=>b.delete(r)); await b.commit(); }
+    setSyncState('ok'); closeArchModal();
+    toast(`🧹 ${refs.length}개 기록을 비웠어요. 새 학년 반과 학생을 넣어 주세요`, false, 5000);
+  }catch(e){ console.error(e); setSyncState('error'); toast('비우기 실패: '+(e.code||e.message), true); }
+};
 window.archDrop = function(e){ e.preventDefault(); e.currentTarget.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) archOpenFile(f); };
 window.archOpenFile = async function(f){
   if(!f) return;
@@ -7775,7 +7866,7 @@ window.renderHome = function(){
   document.getElementById('hTodoCount').textContent = tasks.length?`${tasks.length-undone}/${tasks.length}`:'';
   const te=document.getElementById('hTodo');
   te.innerHTML = all.length ? [
-    ...events.map(t=>`<div class="hrow" onclick="editTask('${t.id}')">
+    ...events.map(t=>`<div class="hrow" onclick="editTask('${t.id}','${today}')">
       <span class="hpill hp-event">일정</span>
       <span class="hrow-title">${esc(slotTitle(t))}</span></div>`),
     ...tasks.map(t=>{
