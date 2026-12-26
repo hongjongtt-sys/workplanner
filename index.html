@@ -1772,6 +1772,148 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   .yr-dots i{width:3px;height:3px}
 }
 .ym-table.all tr.empty{display:table-row!important}
+/* 출결마감 (옛 출결 확인 달력) */
+.ac-seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--surface)}
+.ac-seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer}
+.ac-seg button.on{background:var(--accent);color:#fff}
+.ac-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ac-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ac-nav>span{font-size:15px;font-weight:700;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+.ac-nav button{height:30px;min-width:30px;border:1px solid var(--border);background:var(--surface);border-radius:7px;cursor:pointer;color:var(--text-muted);font-size:15px;font-family:inherit}
+.ac-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.ac-prog{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ac-track{width:120px;height:7px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--border)}
+.ac-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--low));transition:width .3s}
+#acPct{font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.ac-ddone{color:var(--low);font-weight:700;font-size:13px;margin-left:4px}
+.ac-search{position:relative;flex:1;min-width:200px}
+.ac-search input{padding-right:30px}
+.ac-search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--text-dim);cursor:pointer;font-size:13px}
+.ac-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.ac-who-lab{font-size:11px;font-weight:700;color:var(--text-dim);margin-right:2px}
+.ac-chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.ac-chip b{color:var(--mid);margin-left:2px}
+.ac-chip:hover{border-color:var(--accent)}
+.ac-sum{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.ac-sum-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ac-sum-top>b{font-size:15px}
+.ac-copy{margin-left:auto}
+.ac-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.ac-badge.pending{background:var(--mid-bg);color:var(--mid)}
+.ac-badge.clear{background:var(--low-bg);color:var(--low)}
+.ac-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ac-slot{font-size:12px;font-weight:600;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.ac-slot.done{color:var(--text-dim);text-decoration:line-through}
+.ac-wk,.ac-cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.ac-wk{margin-bottom:6px}
+.ac-wk div{font-size:11px;font-weight:700;color:var(--text-muted);text-align:center}
+.ac-cal{align-items:start}
+.ac-day{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:7px 8px;min-height:90px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ac-day.empty{background:transparent;border:1px dashed var(--border);min-height:40px}
+.ac-day.none{min-height:40px;opacity:.65}
+.ac-day.alldone{background:var(--low-bg);border-color:rgba(72,217,164,.35)}
+.ac-day.nomatch{opacity:.35}
+.ac-dd{display:flex;align-items:baseline;gap:5px}
+.ac-dd b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.ac-dd small{font-size:10.5px;color:var(--text-dim);font-weight:600}
+.ac-today{font-size:9.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:5px;padding:0 5px}
+.ac-mini{margin-left:auto;width:21px;height:21px;border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;color:var(--text-muted);font-size:12px;line-height:1;padding:0;flex:none}
+.ac-mini+.ac-mini{margin-left:3px}
+.ac-mini:hover{border-color:var(--accent);color:var(--accent)}
+.ac-per{border-top:1px solid var(--border);padding-top:5px}
+.ac-per:first-of-type{border-top:0;padding-top:0}
+.ac-pl{display:flex;align-items:center;gap:4px;margin-bottom:3px;flex-wrap:wrap}
+.ac-pp{font-size:10.5px;font-weight:700;color:var(--accent);background:var(--accent-light);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-ps{font-size:11.5px;font-weight:600;color:var(--text-muted)}
+.ac-tag{font-size:9.5px;font-weight:700;border-radius:4px;padding:0 4px}
+.ac-tag.club{color:var(--done);background:var(--done-bg)}
+.ac-tag.self{color:var(--mid);background:var(--mid-bg)}
+.ac-pick{display:inline-flex;border:1px solid var(--border);border-radius:5px;overflow:hidden;margin-left:auto}
+.ac-pick button{border:0;background:transparent;font:inherit;font-size:10px;font-weight:700;padding:1px 6px;cursor:pointer;color:var(--text-muted)}
+.ac-pick button.on.club{background:var(--done);color:#fff}
+.ac-pick button.on.self{background:var(--mid);color:#1a1916}
+.ac-pickhint{font-size:10px;font-weight:700;color:var(--mid)}
+.ac-names{line-height:1.75;font-size:12px;word-break:keep-all}
+.ac-name{cursor:pointer;font-weight:700;color:var(--text);border-radius:4px;white-space:nowrap;display:inline-block;padding:0 1px}
+.ac-name:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.ac-name.done{color:var(--text-dim);font-weight:400}
+.ac-name.done:hover{text-decoration:line-through}
+.ac-name.match{background:var(--accent-light);color:var(--accent);padding:0 5px}
+.ac-name.subd::after,.ac-dc.subd::after{content:'보강';font-size:8px;font-weight:700;color:#fff;background:var(--high);border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:middle;display:inline-block}
+.ac-sep{color:var(--text-dim);margin:0 4px}
+.ac-pdone{font-size:11.5px;font-weight:700;color:var(--low)}
+.ac-noclass{font-size:11.5px;font-weight:600;color:var(--text-dim)}
+.ac-noclass.vac{color:var(--done)}
+.ac-donerow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--low)}
+.ac-info{border:0;background:none;color:var(--done);font-size:11px;cursor:pointer;padding:0 2px}
+.ac-stu{margin-top:4px;padding:5px 7px;background:var(--done-bg);border-radius:6px;font-size:11px;line-height:1.6;word-break:keep-all}
+.ac-allclear{text-align:center;padding:22px;margin-top:12px;border:1px solid rgba(72,217,164,.35);background:var(--low-bg);color:var(--low);border-radius:12px;font-weight:700}
+.ac-empty{text-align:center;padding:38px 18px;color:var(--text-muted);font-size:13px;line-height:1.7;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.ac-dwrap{overflow:auto;border:1px solid var(--border);border-radius:12px;max-height:calc(100vh - 230px)}
+.ac-dt{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;--ac-s1:#fff;--ac-s2:#f0efe9}
+body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
+.ac-dt th,.ac-dt td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:5px 7px;white-space:nowrap;text-align:center;height:30px}
+.ac-dt thead th{position:sticky;top:0;background:var(--ac-s2);z-index:2;font-weight:700;color:var(--text-muted);font-size:11.5px}
+.ac-dt thead th small{display:block;font-weight:500;color:var(--text-dim);font-size:10px}
+.ac-dt .stu{position:sticky;left:0;background:var(--ac-s1);z-index:1;text-align:left;font-weight:600;min-width:92px;font-variant-numeric:tabular-nums}
+.ac-dt thead .stu{z-index:3;background:var(--ac-s2)}
+.ac-dt tr.rdone .stu{color:var(--text-dim);font-weight:400}
+.ac-dc{cursor:pointer;font-weight:600;background:var(--ac-s1)}
+.ac-dc.common{color:var(--text-muted);font-weight:500}
+.ac-dc.club{color:var(--done)}
+.ac-dc.self{color:var(--mid)}
+.ac-dc.done{color:var(--text-dim)!important;text-decoration:line-through;font-weight:400;background:var(--low-bg)}
+.ac-dc.warn{color:var(--high)}
+.ac-dc.na{color:var(--text-dim);cursor:default}
+.ac-dc:hover:not(.na):not(.done){background:var(--accent-light)}
+.ac-hint,.ac-desc{font-size:12px;color:var(--text-muted);line-height:1.65;margin:8px 0 12px}
+.ac-edrow,.ac-crow{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding:9px;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+.ac-edtop{display:flex;gap:6px;align-items:center}
+.ac-edrow .ed-p{width:64px;flex:none;text-align:center}
+.ac-x{flex:none;width:28px;border:0;background:none;color:var(--high);font-size:14px;cursor:pointer;margin-left:auto}
+.ac-crow .form-label{margin:2px 0 -2px}
+.ac-crow textarea{min-height:56px;resize:vertical}
+.ac-addrow{width:100%;border:1px dashed var(--border2);background:transparent;color:var(--accent);border-radius:10px;padding:9px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:4px}
+.ac-ttabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ac-ttabs button{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer}
+.ac-ttabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ac-ttabs button.add{color:var(--accent);border-style:dashed}
+.ac-wdtabs{display:flex;gap:6px;margin-bottom:10px}
+.ac-wdtabs button{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:8px 0;font:inherit;font-weight:700;color:var(--text-muted);cursor:pointer}
+.ac-wdtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ac-mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:120px;line-height:1.45;resize:vertical}
+.ac-subrow{display:grid;grid-template-columns:56px 1fr 14px 1fr;gap:7px;align-items:center;margin-bottom:7px;padding:7px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;font-size:12.5px}
+.ac-subrow.on{background:var(--high-bg);border-color:var(--high)}
+.ac-vrow{display:flex;gap:6px;align-items:center;margin-bottom:7px;padding:7px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;flex-wrap:wrap}
+.ac-vrow .v-name{flex:1;min-width:100px}
+.ac-vrow input[type=date]{width:auto}
+.ac-setbox{border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:10px;background:var(--surface2)}
+.ac-setbox .ac-desc{margin:4px 0 8px}
+.ac-citem{border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:7px}
+.ac-cteach{font-size:11.5px;color:var(--done);font-weight:600;margin:2px 0}
+.ac-cstu{font-size:11.5px;color:var(--text-muted);line-height:1.6;word-break:keep-all}
+.ac-srow{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12px}
+.ac-srow .ac-cteach{text-align:right;margin:0}
+@media(max-width:768px){
+  .ac-wk,.ac-cal{gap:4px}
+  .ac-day{padding:5px;min-height:70px}
+  .ac-names{font-size:11px}
+  .ac-donerow{font-size:10.5px;white-space:nowrap}
+  .ac-dd small{display:none}
+  .ac-pl .ac-ps{font-size:10.5px}
+  .ac-prog{margin-left:0}
+  .ac-subrow{grid-template-columns:50px 1fr;}
+  .ac-subrow>span:nth-child(3){display:none}
+  .ac-subrow input{grid-column:1/-1}
+}
+/* 시간표 탭: 학급 시간표 = 출결마감 기본표 */
+.tt-cls-tools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.tt-cls-note{font-size:11px;color:var(--text-dim);margin-bottom:6px}
+.tt-cls td.c{padding:5px 3px;font-size:11.5px;line-height:1.3;vertical-align:middle;min-width:0}
+.tt-cls td.c b{display:block;font-weight:600;color:var(--text);word-break:keep-all}
+.tt-cls td.c small{display:block;font-size:10px;color:var(--text-dim);word-break:keep-all}
+.tt-cls td.c.me{background:var(--accent-light)}
+.tt-cls td.c.me b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1806,6 +1948,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
     <div class="tab" onclick="switchTab('class')">📖 수업 진도</div>
     <div class="tab" onclick="switchTab('student')">👤 학생카드</div>
     <div class="tab" onclick="switchTab('merit')">⚖️ 상벌점</div>
+    <div class="tab" onclick="switchTab('attclose')">🧾 출결마감</div>
     <div class="tab" onclick="switchTab('check')">☑️ 체크리스트</div>
     <div class="tab" onclick="switchTab('club')">🎯 동아리</div>
     <div class="tab" onclick="switchTab('timetable')">🕐 시간표</div>
@@ -2170,6 +2313,33 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
       <div id="meritContent"></div>
     </div>
 
+    <!-- 출결마감 (옛 출결 확인 달력) -->
+    <div class="view" id="view-attclose">
+      <div class="page-header">
+        <div class="page-title">출결마감</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <div class="ac-seg" id="acViewSeg"><button data-v="month" onclick="acSwitchView('month')">월별</button><button data-v="daily" onclick="acSwitchView('daily')">일별 마감</button></div>
+          <button class="btn btn-ghost btn-sm" onclick="acOpen('sub')">🔁 보강</button>
+          <button class="btn btn-ghost btn-sm" onclick="acOpen('roster')">📋 명단·과목</button>
+          <button class="btn btn-ghost btn-sm" onclick="acOpen('clubs')">👥 동아리</button>
+          <button class="btn btn-ghost btn-sm" onclick="acOpen('settings')" title="설정 · 등교일 · 옛 기록 가져오기">⚙️</button>
+        </div>
+      </div>
+      <div class="ac-bar">
+        <div class="ac-month-only ac-nav"><button onclick="acShiftMonth(-1)">‹</button><span id="acMonthLabel"></span><button onclick="acShiftMonth(1)">›</button></div>
+        <div class="ac-daily-only ac-nav"><button onclick="acShiftDayMonth(-1)" title="한 달 전">«</button><button onclick="acShiftDay(-1)">‹</button><span id="acDayLabel"></span><button onclick="acShiftDay(1)">›</button><button onclick="acShiftDayMonth(1)" title="한 달 뒤">»</button>
+          <input type="date" class="form-input" id="acDayPick" onchange="acGoDay(this.value)" style="width:auto;padding:5px 8px;font-size:12px">
+          <span class="ac-ddone" id="acDayDone" style="display:none">✓ 출결마감</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="acToday()">오늘</button>
+        <div class="ac-prog"><div class="ac-track"><i id="acBarFill"></i></div><span id="acPct">0 / 0</span></div>
+      </div>
+      <div class="ac-bar ac-month-only">
+        <div class="ac-search"><input class="form-input" id="acSearch" placeholder="선생님 이름으로 찾기" oninput="acSearch(this.value)"><button id="acSearchClr" style="display:none" onclick="acSearch('')">✕</button></div>
+        <div class="ac-seg" id="acModeSeg"><button data-m="pending" onclick="acSetMode('pending')">완료 숨기기</button><button data-m="all" onclick="acSetMode('all')">전체 보기</button></div>
+      </div>
+      <div id="acContent"></div>
+    </div>
+
     <!-- CHECKLIST -->
     <div class="view" id="view-check">
       <div class="page-header">
@@ -2225,7 +2395,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
           <div id="ttTeacher"></div>
         </div>
         <div class="tt-panel">
-          <div class="tt-title" style="color:#1d4ed8">✏️ 학급 시간표 <span style="font-weight:400;font-size:11px;color:var(--text-muted)">· 이미지</span></div>
+          <div class="tt-title" style="color:#1d4ed8">✏️ 학급 시간표 <span id="ttClsLabel" style="font-weight:400;font-size:11px;color:var(--text-muted)">· 이미지</span></div>
           <div id="ttImgArea"></div>
           <input type="file" id="ttImgFile" accept="image/*" style="display:none" onchange="ttImgPick(event)">
         </div>
@@ -2262,6 +2432,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
     <div class="mobile-tab" onclick="switchTab('class')"><div class="mobile-tab-icon">📖</div>진도</div>
     <div class="mobile-tab" onclick="switchTab('student')"><div class="mobile-tab-icon">👤</div>학생</div>
     <div class="mobile-tab" onclick="switchTab('merit')"><div class="mobile-tab-icon">⚖️</div>상벌점</div>
+    <div class="mobile-tab" onclick="switchTab('attclose')"><div class="mobile-tab-icon">🧾</div>마감</div>
     <div class="mobile-tab" onclick="switchTab('check')"><div class="mobile-tab-icon">☑️</div>제출</div>
     <div class="mobile-tab" onclick="switchTab('club')"><div class="mobile-tab-icon">🎯</div>동아리</div>
     <div class="mobile-tab" onclick="switchTab('timetable')"><div class="mobile-tab-icon">🕐</div>시간표</div>
@@ -2602,6 +2773,18 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
   </div>
 </div>
 
+<!-- 출결마감 창 -->
+<div class="overlay" id="acOverlay" onclick="if(event.target===this)acClose()">
+  <div class="modal" id="acModalBox">
+    <div class="modal-head">
+      <div class="modal-title" id="acModalTitle"></div>
+      <button class="modal-close" onclick="acClose()">✕</button>
+    </div>
+    <div id="acModalBody"></div>
+    <div class="modal-actions" id="acModalFoot" style="margin-top:16px"></div>
+  </div>
+</div>
+
 <!-- HOLIDAY MODAL -->
 <div class="overlay" id="holOverlay" onclick="closeHolOutside(event)">
   <div class="modal" style="width:420px">
@@ -2854,7 +3037,7 @@ body.has-photo .tt-title[style*="#1d4ed8"]{color:#a9c6ff!important}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
 import {
   getFirestore, collection, onSnapshot as _onSnapshot,
-  addDoc as _addDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, doc, serverTimestamp, setDoc as _setDoc, writeBatch as _writeBatch, getDoc
+  addDoc as _addDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, doc, serverTimestamp, setDoc as _setDoc, writeBatch as _writeBatch, getDoc, deleteField
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut,
@@ -2864,7 +3047,7 @@ import {
 // ── 학년도 보관(JSON) ── 해마다 나뉘지 않은 기록(반·진도·학생·학생카드·상벌점·체크리스트·동아리)을 파일로 받아 두고,
 // 그 파일을 열면 그해 기록만 읽기 전용으로 보여 줌. '올해로 돌아가기'를 누르면 원래대로.
 const ARCH_COLS=['classes','classLogs','classMemos','extraLessons','students','studentNotes','meritPoints',
-  'checkItems','checkMarks','clubMembers','clubActivities','clubItems','clubMarks','clubNotes','clubAtt'];
+  'checkItems','checkMarks','clubMembers','clubActivities','clubItems','clubMarks','clubNotes','clubAtt','attClose'];
 window.__arch=null; window.__snapCb={}; window.__liveSnap={};
 const archLocked=()=>{ if(window.__arch){ const e=new Error('지난 학년도 파일을 보는 중이라 고칠 수 없어요'); toast('🔒 '+e.message, true); throw e; } };
 const addDoc=(...a)=>{ archLocked(); return _addDoc(...a); };
@@ -3070,6 +3253,8 @@ function startApp(){
     snap.docs.forEach(d=>{ window.semRanges[d.id]=d.data(); });
     renderSemNote();
     if(isActive('daily')) renderDailyClass();
+    if(isActive('attclose')) renderAttClose();
+    if(isActive('timetable')) renderTtImage();
     homeTouch();
   });
 
@@ -3219,6 +3404,14 @@ window.loadGroup = function(g){
     homeTouch();
   });
   }
+  if(g==='attclose'){
+  onSnapshot(collection(db,AC_COL), snap=>{
+    const d=snap.docs.find(x=>x.id===AC_DOC);
+    acApply(d?d.data():null);
+    if(isActive('attclose')) renderAttClose();
+    if(isActive('timetable')) renderTtImage();
+  });
+  }
   if(g==='links'){
   onSnapshot(collection(db,LINK_COL), snap=>{
     window.quickLinks = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -3244,8 +3437,8 @@ window.loadGroup = function(g){
   });
   }
 };
-const TAB_GROUP={class:'class', student:'student', merit:'merit', check:'check', club:'club', timetable:'timetable', daily:'daily'};
-const GROUP_EXTRA={timetable:['ttimg'], student:['stunote']};
+const TAB_GROUP={class:'class', student:'student', merit:'merit', check:'check', club:'club', timetable:'timetable', daily:'daily', attclose:'attclose'};
+const GROUP_EXTRA={timetable:['ttimg','attclose'], student:['stunote']};
 
 function isActive(v){ return document.getElementById('view-'+v)?.classList.contains('active'); }
 function homeTouch(){ if(isActive('home')) renderHome(); }
@@ -3424,7 +3617,7 @@ window.switchTab = async function(view){
   if(window.dirtyMemo) await flushMemo();
   document.querySelectorAll('.tab,.mobile-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  const map={home:0,year:1,month:2,week:2,daily:3,todo:4,goal:5,class:6,student:7,merit:8,check:9,club:10,timetable:11};
+  const map={home:0,year:1,month:2,week:2,daily:3,todo:4,goal:5,class:6,student:7,merit:8,attclose:9,check:10,club:11,timetable:12};
   document.querySelectorAll('.tab')[map[view]]?.classList.add('active');
   document.querySelectorAll('.mobile-tab')[map[view]]?.classList.add('active');
   document.getElementById('view-'+view).classList.add('active');
@@ -3441,6 +3634,7 @@ window.switchTab = async function(view){
   else if(view==='class'){ if(window.clsView==='cal') renderClassCal(); else renderClass(); }
   else if(view==='student') renderStudent();
   else if(view==='merit') renderMerit();
+  else if(view==='attclose') renderAttClose();
   else if(view==='check') renderCheck();
   else if(view==='club') renderClub();
   else if(view==='home') renderHome();
@@ -5090,6 +5284,7 @@ function renderTimetable(){
 }
 function renderTtImage(){
   const el=document.getElementById('ttImgArea'); if(!el) return;
+  if(ttClsArea(el)) return;
   const key=ttKey(window.ttYear, window.ttSemester);
   const img=window.ttImages[key]&&window.ttImages[key].data;
   if(img){
@@ -5097,13 +5292,14 @@ function renderTtImage(){
       <div class="tt-img-tools">
         <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ttImgFile').click()">🔄 교체</button>
         <button class="btn btn-danger btn-sm" onclick="deleteTtImage()">삭제</button>
+        <button class="btn btn-ghost btn-sm" onclick="ttClsMode('table')">📋 표로 보기</button>
       </div>`;
   } else {
     el.innerHTML=`<div class="tt-drop" id="ttDrop" onclick="document.getElementById('ttImgFile').click()">
       <div class="tt-drop-icon">🖼️</div>
       <p>시간표 이미지 넣기</p>
       <small>클릭해서 파일 선택 · 이미지를 여기로 끌어다 놓기<br>또는 캡처 후 <b>Ctrl+V</b> 로 붙여넣기</small>
-    </div>`;
+    </div><div class="tt-cls-tools"><button class="btn btn-ghost btn-sm" onclick="ttClsMode('table')">📋 표로 보기</button></div>`;
     const drop=document.getElementById('ttDrop');
     drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.classList.add('over'); });
     drop.addEventListener('dragleave', ()=>drop.classList.remove('over'));
@@ -9155,11 +9351,696 @@ function initUI(){
   renderTimetable();
 }
 
+
+// ── 출결마감 (옛 '출결 확인 달력'을 옮겨 옴) ─────────────────────
+// 교시마다 교과 선생님이 나이스 출결마감을 했는지 담임이 확인하는 화면.
+// 데이터: attClose/board 문서 하나 — 옛 앱 attendance_boards 문서와 같은 칸
+//  {checked:{칸id:{ts}}, types, schedule, templates, clubs, subs, breaks, schoolDays, pasteStudents, pasteBlocks, myName}
+// 팀(여러 교사가 한 칸)은 Firestore가 '배열 안 배열'을 못 담아 "이름·이름"으로 저장 (옛 앱과 같은 형식)
+const AC_COL='attClose', AC_DOC='board';
+const AC_OLD_CONFIG={
+  apiKey:"AIzaSyA_nh4uydOJHYzMyYiS9zshN4QafaTD3Qc",
+  authDomain:"classattendance-26bf6.firebaseapp.com",
+  projectId:"classattendance-26bf6",
+  storageBucket:"classattendance-26bf6.firebasestorage.app",
+  messagingSenderId:"315819184986",
+  appId:"1:315819184986:web:d3cc4e11ff3df60731d963"
+};
+const AC_OLD_BOARD='exam-2026-1-final';
+const AC_OLD_SRC='https://raw.githubusercontent.com/hongjongtt-sys/classattendance/main/index.html';
+const AC_FIELDS=['checked','types','schedule','templates','clubs','subs','breaks','schoolDays','pasteStudents','pasteBlocks'];
+const AC_TAG={club:'동아리', self:'자율'};
+const AC_WD=['월','화','수','목','금'];
+window.ac={checked:{},types:{},schedule:{},templates:{},clubs:[],subs:{},breaks:[],schoolDays:[],pasteStudents:'',pasteBlocks:'',myName:'',ready:false,exists:false};
+window.acState={view:localStorage.getItem('wf_acView')||'month', mode:localStorage.getItem('wf_acMode')||'pending', q:'', y:0, m:0, day:'', expanded:new Set()};
+let acSd=null, acSdKey='';
+
+// 팀 저장 형식 바꾸기
+const acEncUnit=u=>Array.isArray(u)?u.join('·'):u;
+const acDecUnit=s=>(typeof s==='string'&&s.includes('·'))?s.split('·'):s;
+const acEncPeriods=ps=>(ps||[]).map(p=>p.t?{...p,t:p.t.map(acEncUnit)}:p);
+const acDecPeriods=ps=>(ps||[]).map(p=>p.t?{...p,t:p.t.map(acDecUnit)}:p);
+function acDecSchedule(o){ const r={}; for(const k in (o||{})) r[k]=acDecPeriods(o[k]); return r; }
+function acDecTemplates(o){ const r={}; for(const id in (o||{})){ const t=o[id]||{}; const days={}; for(const wd in (t.days||{})) days[wd]=acDecPeriods(t.days[wd]); r[id]={...t,days}; } return r; }
+function acEncTemplate(t){ const days={}; for(const wd in (t.days||{})) days[wd]=acEncPeriods(t.days[wd]); return {...t,days}; }
+
+function acApply(d){
+  const a=window.ac; a.ready=true; a.exists=!!d; d=d||{};
+  a.checked=d.checked||{}; a.types=d.types||{};
+  a.schedule=acDecSchedule(d.schedule); a.templates=acDecTemplates(d.templates);
+  a.clubs=Array.isArray(d.clubs)?d.clubs:[]; a.subs=d.subs||{};
+  a.breaks=Array.isArray(d.breaks)?d.breaks:[]; a.schoolDays=Array.isArray(d.schoolDays)?d.schoolDays:[];
+  a.pasteStudents=d.pasteStudents||''; a.pasteBlocks=d.pasteBlocks||''; a.myName=d.myName||'';
+  acSd=null;
+}
+// 저장: 화면은 바로 바꾸고, 실패하면 알림
+function acRef(){ return doc(db,AC_COL,AC_DOC); }
+function acSave(patch){
+  window.ac.exists=true;
+  return setDoc(acRef(), patch, {merge:true}).catch(e=>{ console.error('attClose',e); toast('저장 실패 — 인터넷 연결을 확인해 주세요', true); });
+}
+
+// ── 명단·탐구 블록 읽기 (옛 앱과 같음) ──
+const acNorm=s=>String(s==null?'':s).replace(/\s+/g,'').trim();
+function acParseStudents(txt){
+  const students=[], picks={};
+  for(const raw of String(txt||'').split('\n')){
+    const line=raw.replace(/\r/g,'').replace(/\u00a0/g,' ').trimEnd(); if(!line.trim()) continue;
+    let cells=line.includes('\t')?line.split('\t'):line.split(/\s{2,}/);
+    cells=cells.map(c=>c.trim()).filter(Boolean); if(!cells.length) continue;
+    const mnum=cells[0].match(/(\d{3,})/); if(!mnum) continue;
+    const num=mnum[1], name=cells[0].replace(mnum[1],'').trim();
+    students.push({num,name}); const p={};
+    for(let i=1;i<cells.length;i++){
+      const cell=cells[i]; const bm=cell.match(/_([ABCDK])(?=\(|_|\b|$)/); if(!bm) continue;
+      const subj=cell.slice(0,bm.index).trim(); if(subj) p[bm[1]]=subj;
+    }
+    picks[num]=p;
+  }
+  return {students,picks};
+}
+function acParseBlocks(txt){
+  const map={}; let cur=null, lastKey=null;
+  for(const raw of String(txt||'').split('\n')){
+    const line=raw.replace(/\r/g,'').replace(/\u00a0/g,' ').trim(); if(!line) continue;
+    const hm=line.match(/^탐구\s*([ABCDK])\b/);
+    if(hm){ cur=hm[1]; if(!map[cur]) map[cur]={}; lastKey=null; continue; }
+    if(!cur) continue;
+    // "이은형t_월, 금"처럼 요일을 붙이면 그 요일에만 수업
+    const tm=[...line.matchAll(/([가-힣]{2,5})t(?![가-힣])(?:_([월화수목금](?:\s*[,，·]\s*[월화수목금])*))?/g)];
+    const teachers=tm.map(m=>m[1]);
+    const tdays=t=>{ const m=tm.find(x=>x[1]===t); return m&&m[2]?m[2].split(/[,，·]/).map(x=>'월화수목금'.indexOf(x.trim())).filter(i=>i>=0):null; };
+    const addDays=(k,t)=>{ const e=map[cur][k]; e.days=e.days||{}; const d=tdays(t); if(!d) e.days[t]=null; else if(e.days[t]!==null) e.days[t]=[...new Set([...(e.days[t]||[]),...d])]; };
+    const subj=line.split('(')[0].trim().replace(/_[0-9]*반$/,'').replace(/_[ABCDK]$/,'').trim();
+    if(subj){
+      const k=acNorm(subj);
+      if(!map[cur][k]) map[cur][k]={name:subj,teachers:[]};
+      teachers.forEach(t=>{ if(!map[cur][k].teachers.includes(t)) map[cur][k].teachers.push(t); addDays(k,t); });
+      lastKey=k;
+    } else if(teachers.length && lastKey){
+      teachers.forEach(t=>{ if(!map[cur][lastKey].teachers.includes(t)) map[cur][lastKey].teachers.push(t); addDays(lastKey,t); });
+    }
+  }
+  return map;
+}
+function acStudentData(){
+  const a=window.ac, key=a.pasteStudents+'\u0000'+a.pasteBlocks;
+  if(acSd && acSdKey===key) return acSd;
+  const {students,picks}=acParseStudents(a.pasteStudents);
+  acSd={students,picks,blockMap:acParseBlocks(a.pasteBlocks)}; acSdKey=key; return acSd;
+}
+// 탐구 블록 칸에 선생님을 안 적었으면 명단의 탐구 교사 목록에서 그 요일 선생님을 채움
+function acBlockTeachers(block, wd){
+  const sd=acStudentData(), out=[], m=sd.blockMap[block]||{};
+  // 우리 반에서 그 과목을 듣는 학생이 있을 때만 (명단이 비었으면 모두)
+  const taken=new Set(Object.values(sd.picks).map(p=>p[block]).filter(Boolean).map(acNorm));
+  for(const k in m){ const e=m[k]; if(taken.size && !taken.has(k)) continue; for(const t of e.teachers){ const d=e.days&&e.days[t]; if((!d||d.includes(wd)) && !out.includes(t)) out.push(t); } }
+  return out;
+}
+function acPerTeachers(per, wd){
+  if(per.t&&per.t.length) return per.t;
+  const bm=(per.subj||'').match(/탐구\s*([ABCDK])/);
+  return bm?acBlockTeachers(bm[1], wd):[];
+}
+window.acBlockTeachers=acBlockTeachers;   // 점검용
+// (날짜, 교시, 학번) → {label, unit, kind}
+function acResolveCell(per, stuNum, sd){
+  const a=window.ac, subjRaw=per.subj||'';
+  const bm=subjRaw.match(/탐구\s*([ABCDK])/);
+  if(bm){
+    const block=bm[1], pick=sd.picks[stuNum]&&sd.picks[stuNum][block];
+    if(!pick) return {label:'',unit:null,kind:'none'};
+    const entry=sd.blockMap[block]&&sd.blockMap[block][acNorm(pick)];
+    let unit=null;
+    if(entry){ const cand=entry.teachers||[]; unit=per.units.find(u=>u.names.some(n=>cand.includes(n))||(u.orig&&cand.includes(u.orig)))||null; }
+    return {label:pick,unit,kind:'tamgu'};
+  }
+  if(per.type==='self'||per.fixed==='self'){ const me=a.myName; const unit=per.units.find(u=>u.names.includes(me)||u.orig===me)||per.units[0]||null; return {label:'자율',unit,kind:'self'}; }
+  if(per.type==='club'){
+    const club=a.clubs.find(c=>(c.students||[]).some(s=>String(s).includes(stuNum)));
+    if(club){ const ts=(club.teachers||[]).filter(Boolean); const unit=per.units.find(u=>u.names.some(n=>ts.includes(n))||(u.orig&&ts.includes(u.orig)))||null; return {label:club.name||'동아리',unit,kind:'club'}; }
+    return {label:'동아리?',unit:null,kind:'club'};
+  }
+  if(per.pick||subjRaw==='창체') return {label:'창체',unit:null,kind:'none'};
+  return {label:subjRaw,unit:per.units[0]||null,kind:'common'};
+}
+
+// ── 날짜 → 교시 ──
+// 동아리 탭의 담당교사들이 곧 창체 동아리 명단 (한 동아리 담당이 여럿이면 한 칸=팀)
+function acActiveClub(){ return window.ac.clubs.map(c=>{ const ts=(c.teachers||[]).filter(Boolean); return ts.length>1?ts.slice():(ts[0]||null); }).filter(Boolean); }
+function acClubByLabel(){ const m={}; window.ac.clubs.forEach(c=>{ const k=(c.teachers||[]).filter(Boolean).join('·'); if(k) m[k]=c; }); return m; }
+function acActiveTemplate(iso){ let best=null; const T=window.ac.templates; for(const id in T){ const t=T[id]; if(t&&t.from&&t.from<=iso&&(!best||t.from>best.from)) best=t; } return best; }
+function acWdOf(iso){ const [y,m,d]=iso.split('-').map(Number); return (new Date(y,m-1,d).getDay()+6)%7; }  // 월=0..일=6
+function acTemplatePeriods(iso){ const t=acActiveTemplate(iso); const wd=acWdOf(iso); return (t&&t.days&&t.days[wd]&&t.days[wd].length)?t.days[wd]:null; }
+function acInBreak(iso){ for(const b of window.ac.breaks){ if(b&&b.from&&b.to&&iso>=b.from&&iso<=b.to) return b; } return null; }
+function acPeriodsFor(iso){
+  const a=window.ac;
+  if(a.schedule[iso]!==undefined) return a.schedule[iso];        // ① 날짜별 예외([]면 수업 없음)
+  if(a.schoolDays.includes(iso)) return acTemplatePeriods(iso);   // ② 방학 중 등교일
+  if(acIsBreak(iso)) return [];                                   // ③ 방학 (WorkFlow 학기 기간 밖)
+  if(holidayKind(iso)==='off') return [];                         // ④ WorkFlow 공휴일·쉬는 날
+  return acTemplatePeriods(iso);                                  // ⑤ 요일 기본표
+}
+// 방학: WorkFlow 시간표 탭 '📆 학기 기간'을 따름 (그 학년도 기간을 안 정했으면 옛 앱에서 가져온 방학 기간)
+function acIsBreak(iso){
+  const y=+iso.slice(0,4), m=+iso.slice(5,7), r=window.semRanges[String(m<3?y-1:y)];
+  if(r && (r.s1start||r.s2start)){
+    if(r.s1start && iso<r.s1start) return true;                       // 1학기 개학 전(봄방학)
+    if(r.s1end && r.s2start && iso>r.s1end && iso<r.s2start) return true;   // 여름방학
+    if(r.s2end && iso>r.s2end) return true;                           // 겨울방학
+    return false;
+  }
+  return !!acInBreak(iso);
+}
+function acOffLabel(iso){ if(window.ac.schedule[iso]===undefined && !window.ac.schoolDays.includes(iso) && acIsBreak(iso)){ const b=acInBreak(iso); return '방학'+(b&&b.name?' · '+b.name:''); } if(window.ac.schedule[iso]===undefined && holidayKind(iso)==='off') return holidayName(iso)||'쉬는 날'; return '수업 없음'; }
+function acApplySub(u){ const s=window.ac.subs[u.id]; if(s&&u.names.length===1){ u.orig=u.names[0]; u.names=[s]; u.label=s; u.sub=true; } return u; }
+function acBuildDay(iso){
+  const periods=acPeriodsFor(iso); if(!periods) return null;
+  const base='d'+iso.replace(/-/g,''), a=window.ac;
+  const mk=(id,u)=>acApplySub({id, names:Array.isArray(u)?u:[u], label:(Array.isArray(u)?u:[u]).join('·'), team:Array.isArray(u)&&u.length>1});
+  return periods.map(per=>{
+    const slotId=`${base}_p${per.p}`;
+    if(per.fixed||per.pick){
+      let type=per.fixed||null;
+      const hasCustom=!!(per.pick&&per.t&&per.t.length);
+      if(!type&&per.pick) type=hasCustom?'club':(a.types[slotId]||null);   // 그날 직접 명단=동아리
+      const roster= type==='club' ? (hasCustom?per.t:acActiveClub()) : type==='self' ? [a.myName||'나'] : [];
+      return {p:per.p, pLabel:per.pLabel||null, subj:per.subj, slotId, pick:!!per.pick, fixed:per.fixed||null, type, tag:type, hasCustom,
+        units:roster.map((u,i)=>mk(`${slotId}_${type}_${i}`,u))};
+    }
+    return {p:per.p, pLabel:per.pLabel||null, subj:per.subj, slotId, tag:per.tag||null, units:acPerTeachers(per, acWdOf(iso)).map((u,i)=>mk(`${slotId}_u${i}`,u))};
+  });
+}
+function acMonthDays(y,m){ const out=[]; const dim=new Date(y,m,0).getDate(); for(let d=1;d<=dim;d++){ const w=(new Date(y,m-1,d).getDay()+6)%7; if(w<5) out.push({d,w,iso:dk(y,m,d)}); } return out; }
+function acMonthItems(y,m){
+  const out=[];
+  for(const c of acMonthDays(y,m)){ const ps=acBuildDay(c.iso); if(!ps) continue;
+    for(const p of ps) for(const u of p.units) out.push({...u, iso:c.iso, dom:c.d, mon:m, p:p.p, pLabel:p.pLabel, subj:p.subj, tag:p.tag}); }
+  return out;
+}
+
+window.acMonthItems=acMonthItems;   // 점검용
+// ── 화면 ──
+window.renderAttClose = function(){
+  const box=document.getElementById('acContent'); if(!box) return;
+  const a=window.ac, S=window.acState;
+  if(!S.y){ const t=getTodayStr(); S.y=+t.slice(0,4); S.m=+t.slice(5,7); S.day=t; }
+  document.querySelectorAll('#acViewSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===S.view));
+  document.querySelectorAll('.ac-month-only').forEach(e=>e.style.display=S.view==='month'?'':'none');
+  document.querySelectorAll('.ac-daily-only').forEach(e=>e.style.display=S.view==='daily'?'':'none');
+  if(!a.ready){ box.innerHTML='<div class="ac-empty">⏳ 불러오는 중...</div>'; return; }
+  const noData=!Object.keys(a.templates).length && !Object.keys(a.checked).length && !Object.keys(a.schedule).length;
+  if(noData){
+    box.innerHTML=`<div class="ac-empty"><div style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text)">아직 출결마감 기록이 없어요</div>
+      옛 '출결 확인 달력'에 쌓인 기록(완료 표시·기본표·보강·방학·동아리)을 그대로 가져올 수 있어요.<br>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="acImport()">📥 옛 출결 확인 달력에서 가져오기</button>
+      <div style="margin-top:10px;font-size:11.5px">새로 시작하려면 <b>🕐 시간표</b> 탭의 학급 시간표에서 요일별 과목·선생님을 먼저 넣어 주세요.</div></div>`;
+    return;
+  }
+  if(S.view==='daily') acRenderDaily(box); else acRenderMonth(box);
+};
+
+function acNameSpan(u, on, isMatch){
+  const cls='ac-name'+(on?' done':'')+(isMatch?' match':'')+(u.sub?' subd':'');
+  return `<span class="${cls}" role="button" tabindex="0" onclick="acToggle('${u.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();acToggle('${u.id}')}">${esc(u.team?`(${u.label})`:u.label)}</span>`;
+}
+function acRenderMonth(box){
+  const a=window.ac, S=window.acState, q=S.q, filtering=!!q;
+  document.getElementById('acMonthLabel').textContent=`${S.y}. ${S.m}`;
+  const items=acMonthItems(S.y,S.m);
+  const total=items.length, done=items.filter(x=>a.checked[x.id]).length;
+  acSetProg(done,total);
+  let h='';
+  // 미완료 선생님 (누르면 그 선생님 교시만)
+  if(!filtering){
+    const cnt={};
+    items.filter(x=>!a.checked[x.id]).forEach(x=>x.names.forEach(n=>{ cnt[n]=(cnt[n]||0)+1; }));
+    const names=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]||x.localeCompare(y,'ko'));
+    if(names.length) h+=`<div class="ac-who"><span class="ac-who-lab">미완료</span>${names.map(n=>`<button class="ac-chip" onclick="acSearch('${esc(n)}')">${esc(n)} <b>${cnt[n]}</b></button>`).join('')}</div>`;
+  } else h+=acSummaryHtml(q, items);
+  // 달력
+  const days=acMonthDays(S.y,S.m);
+  h+='<div class="ac-wk">'+AC_WD.map(w=>`<div>${w}</div>`).join('')+'</div><div class="ac-cal">';
+  for(let i=0;i<(days[0]?days[0].w:0);i++) h+='<div class="ac-day empty"></div>';
+  const clubMap=acClubByLabel();
+  for(const c of days){
+    const periods=acBuildDay(c.iso);
+    const isToday=c.iso===getTodayStr();
+    const head=(btns)=>`<div class="ac-dd"><b>${c.d}</b><small>${AC_WD[c.w]}</small>${isToday?'<span class="ac-today">오늘</span>':''}${btns||''}</div>`;
+    const edit=filtering?'':`<button class="ac-mini" title="${periods?'일정 편집':'일정 추가'}" onclick="acOpen('day','${c.iso}')">${periods?'✎':'+'}</button>`;
+    if(!periods){ h+=`<div class="ac-day none">${head(edit)}</div>`; continue; }
+    if(!periods.length){ h+=`<div class="ac-day">${head(edit)}<div class="ac-noclass${acIsBreak(c.iso)?' vac':''}">${esc(acOffLabel(c.iso))}</div></div>`; continue; }
+    const units=periods.flatMap(p=>p.units);
+    const allDone=units.length>0 && units.every(u=>a.checked[u.id]);
+    const canCollapse=allDone && S.mode==='pending' && !filtering;
+    if(canCollapse && !S.expanded.has(c.iso)){
+      h+=`<div class="ac-day alldone">${head(edit)}<div class="ac-donerow"><span>전원 완료 ✓</span><button class="ac-mini" title="펼치기" onclick="acExpand('${c.iso}',1)">⌄</button></div></div>`; continue;
+    }
+    let body='', any=false;
+    for(const per of periods){
+      const pAll=per.units.length>0 && per.units.every(u=>a.checked[u.id]);
+      let vis=per.units;
+      if(filtering){ vis=per.units.filter(u=>u.names.some(n=>n.includes(q)) && (S.mode==='all'||!a.checked[u.id])); if(!vis.length) continue; any=true; }
+      else if(S.mode==='pending') vis=per.units.filter(u=>!a.checked[u.id]);
+      let tag='';
+      if(per.pick){
+        if(per.hasCustom) tag='<span class="ac-tag club">동아리·직접</span>';
+        else if(!filtering) tag=`<span class="ac-pick"><button class="${per.type==='club'?'on club':''}" onclick="acSetType('${per.slotId}','club')">동아리</button><button class="${per.type==='self'?'on self':''}" onclick="acSetType('${per.slotId}','self')">자율</button></span>${per.type?'':'<span class="ac-pickhint">← 선택</span>'}`;
+        else if(per.type) tag=`<span class="ac-tag ${per.type}">${AC_TAG[per.type]}</span>`;
+      } else if(per.tag) tag=`<span class="ac-tag ${per.tag}">${AC_TAG[per.tag]||''}</span>`;
+      let names='';
+      if(!vis.length){ if(pAll) names='<span class="ac-pdone">✓ 전원 완료</span>'; }
+      else names=vis.map(u=>{
+        let s=acNameSpan(u, !!a.checked[u.id], filtering&&u.names.some(n=>n.includes(q)));
+        if(per.pick && per.type==='club' && !per.hasCustom){ const cl=clubMap[u.label]; if(cl&&cl.students&&cl.students.length) s+=`<button class="ac-info" title="배정 학생 보기" onclick="acClubInfo(this,'${esc(u.label)}')">ⓘ</button>`; }
+        return s; }).join('<span class="ac-sep">·</span>');
+      body+=`<div class="ac-per"><div class="ac-pl"><span class="ac-pp">${esc(String(per.pLabel||per.p))}교시</span><span class="ac-ps">${esc(per.subj||'')}</span>${tag}</div><div class="ac-names">${names}</div></div>`;
+    }
+    const col=(canCollapse&&S.expanded.has(c.iso))?`<button class="ac-mini" title="접기" onclick="acExpand('${c.iso}',0)">⌃</button>`:'';
+    h+=`<div class="ac-day${allDone?' alldone':''}${filtering&&!any?' nomatch':''}">${head(col+edit)}${body}</div>`;
+  }
+  h+='</div>';
+  if(total>0 && done===total && !filtering) h+='<div class="ac-allclear">✓ 이 달의 모든 교시 출결 확인이 끝났어요</div>';
+  box.innerHTML=h;
+}
+function acSetProg(done,total){
+  const f=document.getElementById('acBarFill'), l=document.getElementById('acPct');
+  if(f) f.style.width=total?(done/total*100)+'%':'0%';
+  if(l) l.textContent=`${done} / ${total}`;
+}
+function acSummaryHtml(q, items){
+  const a=window.ac, S=window.acState;
+  const mine=items.filter(x=>x.names.some(n=>n.includes(q)));
+  const pending=mine.filter(x=>!a.checked[x.id]);
+  if(!mine.length) return `<div class="ac-sum"><div class="ac-sum-top"><b>"${esc(q)}"</b><span class="ac-badge pending">이 달 해당 없음</span></div></div>`;
+  const show=S.mode==='all'?mine:pending;
+  const badge=pending.length?`<span class="ac-badge pending">미완료 ${pending.length}건</span>`:'<span class="ac-badge clear">모두 완료 ✓</span>';
+  const copy=pending.length?'<button class="btn btn-primary btn-sm ac-copy" id="acCopyBtn" onclick="acCopyPending()">📋 미완료 복사</button>':'';
+  const slots=show.map(x=>`<span class="ac-slot${a.checked[x.id]?' done':''}">${x.mon}/${x.dom} ${esc(String(x.pLabel||x.p))}교시 · ${esc(x.subj||'')}${x.tag?` (${AC_TAG[x.tag]||''})`:''}</span>`).join('');
+  return `<div class="ac-sum"><div class="ac-sum-top"><b>${esc(q)}</b>${badge}${copy}</div>${slots?`<div class="ac-slots">${slots}</div>`:''}</div>`;
+}
+window.acCopyPending = function(){
+  const a=window.ac, S=window.acState, q=S.q;
+  const pending=acMonthItems(S.y,S.m).filter(x=>x.names.some(n=>n.includes(q)) && !a.checked[x.id]);
+  const lines=pending.map(x=>`${x.mon}/${x.dom} ${x.pLabel||x.p}교시 ${x.subj||''}${x.tag?`(${AC_TAG[x.tag]||''})`:''}`);
+  const text=`[출결 확인 요청] ${q} 선생님\n미완료 ${pending.length}건\n`+lines.map(l=>'· '+l).join('\n');
+  const ok=()=>{ const b=document.getElementById('acCopyBtn'); if(b){ b.textContent='✓ 복사됨'; setTimeout(()=>{ const b2=document.getElementById('acCopyBtn'); if(b2) b2.textContent='📋 미완료 복사'; },1500); } };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(()=>acCopyFallback(text,ok));
+  else acCopyFallback(text,ok);
+};
+function acCopyFallback(text, ok){
+  const t=document.createElement('textarea'); t.value=text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select();
+  try{ document.execCommand('copy'); ok(); }catch{ toast('복사 실패 — 브라우저 권한을 확인해 주세요', true); }
+  t.remove();
+}
+
+// ── 일별 마감 (학생 × 교시) ──
+function acRenderDaily(box){
+  const a=window.ac, S=window.acState, iso=S.day;
+  const [y,m,d]=iso.split('-').map(Number), wd=acWdOf(iso);
+  document.getElementById('acDayLabel').textContent=`${m}/${d} (${['월','화','수','목','금','토','일'][wd]})`;
+  document.getElementById('acDayPick').value=iso;
+  const badge=document.getElementById('acDayDone'); badge.style.display='none';
+  const old=box.querySelector('.ac-dwrap'), sx=old?old.scrollLeft:0, sy=old?old.scrollTop:0;
+  const periods=wd<5?acBuildDay(iso):null;
+  if(!periods||!periods.length){
+    box.innerHTML=`<div class="ac-empty">${periods&&acIsBreak(iso)?'🏖 방학이에요. 방학 중 등교하는 날이면 ⚙️ 설정의 등교일에 넣어 주세요.':periods?esc(acOffLabel(iso))+' — 이 날은 수업이 없어요.':'이 날은 시간표(수업)가 없어요. 화살표나 달력으로 다른 날을 고르세요.'}</div>`;
+    acSetProg(0,0); return;
+  }
+  const sd=acStudentData();
+  const pers=periods.slice().sort((x,y)=>x.p-y.p);
+  const students=sd.students.slice().sort((x,y)=>String(x.num).localeCompare(String(y.num)));
+  if(!students.length){ box.innerHTML='<div class="ac-empty">학생 명단이 없어요. 위 <b>📋 명단·과목</b>에서 붙여 넣어 주세요.</div>'; acSetProg(0,0); return; }
+  const hint=per=>/탐구\s*[ABCDK]/.test(per.subj||'')?per.subj:(per.type==='self'||per.fixed==='self')?'자율':per.type==='club'?'창체(동아리)':(per.pick||per.subj==='창체')?'창체':(per.subj||'');
+  const unitset=new Set();
+  let h='<div class="ac-dwrap"><table class="ac-dt"><thead><tr><th class="stu">학생</th>'+pers.map(p=>`<th>${esc(String(p.pLabel||p.p))}교시<small>${esc(hint(p))}</small></th>`).join('')+'</tr></thead><tbody>';
+  for(const stu of students){
+    const cells=pers.map(per=>acResolveCell(per,stu.num,sd));
+    let anyReal=false, allDone=true;
+    for(const r of cells){ if(r.unit) unitset.add(r.unit.id); if(r.kind!=='none'&&r.label){ anyReal=true; if(!(r.unit&&a.checked[r.unit.id])) allDone=false; } }
+    h+=`<tr class="${anyReal&&allDone?'rdone':''}"><td class="stu">${esc(stu.num)} ${esc(stu.name)}</td>`;
+    for(const r of cells){
+      if(!r.label){ h+='<td class="ac-dc na"></td>'; continue; }
+      const done=r.unit&&a.checked[r.unit.id];
+      let cls='ac-dc '+r.kind; if(done) cls+=' done'; if(r.kind==='none') cls+=' na'; else if(!r.unit) cls+=' warn'; if(r.unit&&r.unit.sub) cls+=' subd';
+      const click=r.kind==='none'?'':r.unit?`onclick="acToggle('${r.unit.id}')"`:`onclick="acNoTeacher(this)" data-lbl="${esc(r.label)}"`;
+      h+=`<td class="${cls}" ${click}>${esc(r.label)}</td>`;
+    }
+    h+='</tr>';
+  }
+  h+='</tbody></table></div><div class="ac-hint">칸을 누르면 그 과목 담당 선생님이 마감 완료로 바뀌어요(월별 달력의 이름도 함께). 같은 과목을 듣는 학생은 한 명만 눌러도 함께 완료돼요.</div>';
+  box.innerHTML=h;
+  const nw=box.querySelector('.ac-dwrap'); if(nw){ nw.scrollLeft=sx; nw.scrollTop=sy; }
+  const arr=[...unitset], dn=arr.filter(id=>a.checked[id]).length;
+  badge.style.display=(arr.length>0&&dn===arr.length)?'':'none';
+  acSetProg(dn,arr.length);
+}
+
+// ── 조작 ──
+window.acNoTeacher = function(td){ toast(`'${td.dataset.lbl}' 담당 교사를 시간표에서 못 찾았어요 — 기본표·명단을 확인해 주세요`, true); };
+window.acSwitchView = function(v){ window.acState.view=v; localStorage.setItem('wf_acView',v); renderAttClose(); };
+window.acSetMode = function(md){ window.acState.mode=md; localStorage.setItem('wf_acMode',md); document.querySelectorAll('#acModeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===md)); renderAttClose(); };
+window.acShiftMonth = function(dl){ const S=window.acState; S.m+=dl; if(S.m<1){S.m=12;S.y--;} if(S.m>12){S.m=1;S.y++;} renderAttClose(); };
+window.acSearch = function(q){ const S=window.acState; S.q=String(q||'').trim(); const i=document.getElementById('acSearch'); if(i&&i.value!==S.q) i.value=S.q; document.getElementById('acSearchClr').style.display=S.q?'':'none'; renderAttClose(); };
+window.acExpand = function(iso,on){ const E=window.acState.expanded; if(on) E.add(iso); else E.delete(iso); renderAttClose(); };
+window.acShiftDay = function(dl){
+  const S=window.acState; const dt=new Date(+S.day.slice(0,4), +S.day.slice(5,7)-1, +S.day.slice(8,10));
+  dt.setDate(dt.getDate()+dl); let g=0; while((dt.getDay()===0||dt.getDay()===6)&&g++<7) dt.setDate(dt.getDate()+(dl>=0?1:-1));
+  S.day=dk(dt.getFullYear(),dt.getMonth()+1,dt.getDate()); renderAttClose();
+};
+window.acShiftDayMonth = function(dl){
+  const S=window.acState; let y=+S.day.slice(0,4), m=+S.day.slice(5,7), d=+S.day.slice(8,10);
+  m+=dl; if(m<1){m=12;y--;} if(m>12){m=1;y++;} d=Math.min(d,new Date(y,m,0).getDate()); S.day=dk(y,m,d); renderAttClose();
+};
+window.acGoDay = function(v){ if(v){ window.acState.day=v; renderAttClose(); } };
+window.acToday = function(){ const t=getTodayStr(), S=window.acState; S.day=t; S.y=+t.slice(0,4); S.m=+t.slice(5,7); renderAttClose(); };
+window.acToggle = function(id){
+  const a=window.ac, on=!a.checked[id];
+  if(on) a.checked[id]={ts:Date.now()}; else delete a.checked[id];
+  renderAttClose();
+  acSave({checked:{[id]: on?{ts:Date.now()}:deleteField()}});
+};
+window.acSetType = function(slotId,type){
+  const a=window.ac; if(a.types[slotId]===type) type=null;   // 같은 걸 다시 누르면 해제
+  if(type) a.types[slotId]=type; else delete a.types[slotId];
+  renderAttClose(); acSave({types:{[slotId]: type||deleteField()}});
+};
+window.acClubInfo = function(btn,label){
+  const per=btn.closest('.ac-per'); const ex=per.querySelector('.ac-stu'); if(ex){ ex.remove(); return; }
+  const c=acClubByLabel()[label]; if(!c) return;
+  per.insertAdjacentHTML('beforeend', `<div class="ac-stu"><b>${esc(c.name||label)}</b> · ${esc((c.students||[]).join(', '))}</div>`);
+};
+
+// ── 창 (일정 편집·기본표·동아리·명단·보강·방학·설정) ──
+function acParseTeachers(str){   // "박지혜, 신원우, (김현주, 송영희)" → ["박지혜","신원우",["김현주","송영희"]]
+  const units=[]; let buf='', team=null;
+  for(const c of (str||'')){
+    if(c==='('){ team=[]; buf=''; }
+    else if(c===')'){ if(team){ if(buf.trim()) team.push(buf.trim()); if(team.length>1) units.push(team); else if(team.length===1) units.push(team[0]); team=null; buf=''; } }
+    else if(c===','||c==='，'){ if(team){ if(buf.trim()) team.push(buf.trim()); } else if(buf.trim()) units.push(buf.trim()); buf=''; }
+    else buf+=c;
+  }
+  if(buf.trim()){ if(team) team.push(buf.trim()); else units.push(buf.trim()); }
+  return units;
+}
+const acTeachersStr=t=>(t||[]).map(u=>Array.isArray(u)?'('+u.join(', ')+')':u).join(', ');
+function acRowHtml(per){
+  const kind=per?(per.fixed?'self':per.pick?'club':'normal'):'normal';
+  const tval=(per&&per.t)?acTeachersStr(per.t):(kind==='club'?acTeachersStr(acActiveClub()):'');
+  return `<div class="ac-edrow"><div class="ac-edtop">
+    <input class="form-input ed-p" placeholder="교시" inputmode="numeric" value="${per?esc(String(per.pLabel||per.p)):''}">
+    <select class="form-input ed-kind" onchange="acRowKind(this)">
+      <option value="normal"${kind==='normal'?' selected':''}>과목</option>
+      <option value="club"${kind==='club'?' selected':''}>창체(동아리/자율)</option>
+      <option value="self"${kind==='self'?' selected':''}>자율 고정(나)</option>
+    </select><button class="ac-x" title="이 교시 삭제" onclick="this.closest('.ac-edrow').remove()">✕</button></div>
+    <input class="form-input ed-subj" placeholder="과목명 (탐구 블록은 '탐구 A'처럼)" value="${per?esc(per.subj||''):''}">
+    <input class="form-input ed-t" placeholder="${kind==='club'?'동아리 명단 (그대로 두면 공통, 고치면 이 날만)':'교사 (쉼표 구분, 팀은 괄호 · 탐구 블록은 비우면 명단에서 자동)'}" value="${esc(tval)}"${kind==='self'?' style="display:none"':''}></div>`;
+}
+window.acRowKind = function(sel){
+  const r=sel.closest('.ac-edrow'), k=sel.value, t=r.querySelector('.ed-t'), sj=r.querySelector('.ed-subj');
+  t.style.display=k==='self'?'none':'';
+  t.placeholder=k==='club'?'동아리 명단 (그대로 두면 공통, 고치면 이 날만)':'교사 (쉼표 구분, 팀은 괄호)';
+  if(k==='club'&&!t.value.trim()) t.value=acTeachersStr(acActiveClub());
+  if(k==='club'&&!sj.value) sj.value='창체'; if(k==='self'&&!sj.value) sj.value='자율';
+};
+function acCollectRows(container){
+  const out=[];
+  for(const r of container.querySelectorAll('.ac-edrow')){
+    const nums=r.querySelector('.ed-p').value.trim().match(/\d+/g); if(!nums) continue;   // "6,7" "6-7" "6·7" 모두
+    const p=parseInt(nums[0],10); if(isNaN(p)) continue;
+    const pLabel=nums.length>1?nums.join('·'):null;
+    const kind=r.querySelector('.ed-kind').value;
+    const subj=r.querySelector('.ed-subj').value.trim()||(kind==='club'?'창체':kind==='self'?'자율':'');
+    if(kind==='club'){ const t=acParseTeachers(r.querySelector('.ed-t').value); const o=pLabel?{p,pLabel,subj,pick:true}:{p,subj,pick:true};
+      if(t.length && acTeachersStr(t)!==acTeachersStr(acActiveClub())) o.t=t; out.push(o); }   // 공통과 다를 때만 그날 명단 저장
+    else if(kind==='self') out.push(pLabel?{p,pLabel,subj,fixed:'self'}:{p,subj,fixed:'self'});
+    else { const o={p,subj,t:acParseTeachers(r.querySelector('.ed-t').value)}; if(pLabel) o.pLabel=pLabel; out.push(o); }
+  }
+  return out.sort((x,y)=>x.p-y.p);
+}
+let acModal={kind:null, iso:null, tmplId:null, tmplWd:0, clubTab:'byclub'};
+function acShow(title, body, foot, wide){
+  document.getElementById('acModalTitle').textContent=title;
+  document.getElementById('acModalBody').innerHTML=body;
+  document.getElementById('acModalFoot').innerHTML=foot||'';
+  document.getElementById('acModalBox').style.width=wide?'640px':'480px';
+  document.getElementById('acOverlay').classList.add('open');
+}
+window.acClose = function(){ document.getElementById('acOverlay').classList.remove('open'); acModal.kind=null; };
+const acDesc=t=>`<p class="ac-desc">${t}</p>`;
+window.acOpen = function(kind, arg){
+  if(window.__arch){ toast('🔒 지난 학년도 파일을 보는 중이라 고칠 수 없어요', true); return; }
+  const a=window.ac; acModal.kind=kind;
+  if(kind==='day'){
+    acModal.iso=arg; const [,m,d]=arg.split('-').map(Number); const cur=acPeriodsFor(arg);
+    acShow(`${m}/${d} 일정 편집`, acDesc('교시별로 과목과 교사를 입력하세요. 교사는 쉼표로 구분, 여러 명이 한 칸(팀)이면 괄호로 묶어요. 예: 박지혜, 신원우, (김현주, 송영희)')+
+      `<div id="acRows">${(cur&&cur.length?cur:[null]).map(acRowHtml).join('')}</div><button class="ac-addrow" onclick="document.getElementById('acRows').insertAdjacentHTML('beforeend',acRowHtml(null))">+ 교시 추가</button>`,
+      `<div class="modal-actions-left"><button class="btn btn-ghost btn-sm" onclick="acDaySave([])">이 날 수업 없음</button>${a.schedule[arg]!==undefined?'<button class="btn btn-ghost btn-sm" onclick="acDaySave(null)">기본표로 되돌리기</button>':''}</div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">취소</button><button class="btn btn-primary" onclick="acDaySave()">저장</button></div>`);
+  } else if(kind==='tmpl'){
+    const ids=Object.keys(a.templates).sort((x,y)=>(a.templates[y].from||'').localeCompare(a.templates[x].from||''));
+    acModal.tmplWd=0; acLoadTmpl(ids[0]||('t'+Date.now()));
+  } else if(kind==='clubs'){ acRenderClubs();
+  } else if(kind==='roster'){
+    acShow('명단 · 선택과목 · 탐구 교사', acDesc('붙여 넣고 저장하면 <b>일별 마감표</b>가 만들어져요. 새 학기엔 여기만 새로 붙여 넣으면 돼요.')+
+      `<label class="form-label">① 학생 선택과목 (한 줄에 한 학생 — 학번 이름, 이어서 과목_블록 … 탭/여러 칸 구분)</label><textarea class="form-input ac-mono" id="acRosterStu" oninput="acRosterStat()">${esc(a.pasteStudents)}</textarea>
+       <label class="form-label" style="margin-top:12px">② 탐구 블록별 담당 교사 (탐구 A~K 줄 아래에 과목(교사t)_반)</label><textarea class="form-input ac-mono" id="acRosterBlk" oninput="acRosterStat()">${esc(a.pasteBlocks)}</textarea>
+       <div class="ac-desc" id="acRosterStat" style="margin-top:8px"></div>`,
+      `<div></div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">취소</button><button class="btn btn-primary" onclick="acRosterSave()">저장</button></div>`, true);
+    acRosterStat();
+  } else if(kind==='sub'){
+    const iso=arg||(window.acState.view==='daily'?window.acState.day:getTodayStr());
+    acShow('보강 지정', acDesc('그날 그 교시만 원래 교사 → <b>보강 교사</b>로 바꿔요. 기본표는 그대로예요. 비우면 원래대로 돌아가요.')+
+      `<label class="form-label">날짜</label><input type="date" class="form-input" id="acSubDate" value="${iso}" onchange="acSubRows(this.value)" style="margin-bottom:12px"><div id="acSubRows"></div>`,
+      `<div></div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">취소</button><button class="btn btn-primary" onclick="acSubSave()">저장</button></div>`);
+    acSubRows(iso);
+  } else if(kind==='settings'){
+    acShow('출결마감 설정',
+      `<label class="form-label">내 이름 (창체 '자율' 칸에 들어갈 이름)</label><input class="form-input" id="acMyName" value="${esc(a.myName)}" placeholder="예: 홍길동" style="margin-bottom:16px">
+       <div class="ac-setbox"><b>등교일</b><div class="ac-desc">방학 중이지만 시간표대로 수업하는 날(예: 2월 등교일). 방학은 🕐 시간표 탭의 <b>📆 학기 기간</b>을, 하루짜리 쉬는 날은 📝 일간의 <b>🏖 휴업일 지정</b>을 따라요.</div><div id="acVacD">${a.schoolDays.slice().sort().map(acDayRow).join('')}</div><button class="ac-addrow" onclick="document.getElementById('acVacD').insertAdjacentHTML('beforeend',acDayRow(''))">+ 등교일 추가</button></div>
+       <div class="ac-setbox"><b>옛 출결 확인 달력에서 가져오기</b><div class="ac-desc">옛 앱의 기록(완료 표시·기본표·날짜별 일정·보강·방학·동아리·명단)을 그대로 가져와요. 옛 앱의 기록은 지우지 않아요.</div><button class="btn btn-ghost btn-sm" onclick="acImport()">📥 가져오기</button></div>
+       <div class="ac-setbox"><b>완료 표시 모두 지우기</b><div class="ac-desc">모든 교시의 완료 표시를 해제해요(동아리/자율 선택과 시간표는 그대로).</div><button class="btn btn-danger btn-sm" onclick="acResetChecked()">완료 표시 지우기</button></div>`,
+      `<div></div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">닫기</button><button class="btn btn-primary" onclick="acSettingsSave()">저장</button></div>`);
+  }
+};
+window.acDaySave = function(force){
+  const iso=acModal.iso, a=window.ac;
+  const out=force!==undefined?force:acCollectRows(document.getElementById('acRows'));
+  if(out===null){ if(!confirm('이 날짜의 예외를 지우고 요일 기본표로 되돌릴까요?')) return; delete a.schedule[iso]; }
+  else a.schedule[iso]=out;
+  acClose(); renderAttClose();
+  acSave({schedule:{[iso]: out===null?deleteField():acEncPeriods(out)}});
+  toast(out===null?'기본표로 되돌렸어요':out.length?'저장했어요':'이 날 수업 없음으로 저장했어요');
+};
+// 기본표
+function acLoadTmpl(id){
+  const a=window.ac; acModal.tmplId=id;
+  const t=a.templates[id]||{from:getTodayStr(),name:'',days:{}};
+  const ids=Object.keys(a.templates).sort((x,y)=>(a.templates[x].from||'').localeCompare(a.templates[y].from||''));
+  const tabs=ids.map(i=>`<button class="${i===id?'on':''}" onclick="acLoadTmpl('${i}')">${esc(a.templates[i].name||'기본표')} (${esc(a.templates[i].from||'?')}~)</button>`).join('')+`<button class="add" onclick="acLoadTmpl('t'+Date.now())">+ 새 기본표</button>`;
+  const wd=acModal.tmplWd;
+  const panes=[0,1,2,3,4].map(w=>`<div class="ac-tpane" data-wd="${w}"${w===wd?'':' style="display:none"'}><div class="ac-trows">${((t.days&&t.days[w])||[]).map(acRowHtml).join('')}</div><button class="ac-addrow" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',acRowHtml(null))">+ 교시 추가</button></div>`).join('');
+  acShow('학급 시간표 (요일 기본표)', acDesc('🕐 시간표 탭의 학급 시간표와 출결마감이 함께 쓰는 표예요. 요일별 시간표를 한 번 짜 두면 매주 자동으로 적용돼요. 학기가 바뀌면 <b>+ 새 기본표</b>에 적용 시작일을 정해 추가하세요(예전 달은 예전 표 그대로). 특정 날만 다르면 출결마감 달력에서 그 날짜의 ✎로 고치면 돼요.')+
+    `<div class="ac-ttabs">${tabs}</div><div class="form-row"><div class="form-group"><label class="form-label">이름</label><input class="form-input" id="acTmplName" value="${esc(t.name||'')}" placeholder="예: 2학기"></div><div class="form-group"><label class="form-label">적용 시작일</label><input type="date" class="form-input" id="acTmplFrom" value="${esc(t.from||getTodayStr())}"></div></div>
+     <div class="ac-wdtabs">${AC_WD.map((l,w)=>`<button class="${w===wd?'on':''}" onclick="acTmplWd(${w})">${l}</button>`).join('')}</div><div id="acTmplDays">${panes}</div>`,
+    `<div class="modal-actions-left">${a.templates[id]?'<button class="btn btn-danger btn-sm" onclick="acTmplDelete()">이 기본표 삭제</button>':''}</div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">닫기</button><button class="btn btn-primary" onclick="acTmplSave()">저장</button></div>`, true);
+}
+window.acLoadTmpl=acLoadTmpl;
+window.acTmplWd = function(w){ acModal.tmplWd=w; document.querySelectorAll('#acTmplDays .ac-tpane').forEach(p=>p.style.display=+p.dataset.wd===w?'':'none'); document.querySelectorAll('.ac-wdtabs button').forEach((b,i)=>b.classList.toggle('on',i===w)); };
+window.acTmplSave = async function(){
+  const from=document.getElementById('acTmplFrom').value; if(!from){ toast('적용 시작일을 정해 주세요', true); return; }
+  const name=document.getElementById('acTmplName').value.trim()||'기본표', days={};
+  document.querySelectorAll('#acTmplDays .ac-tpane').forEach(p=>{ const arr=acCollectRows(p); if(arr.length) days[p.dataset.wd]=arr; });
+  const id=acModal.tmplId, obj={from,name,days};
+  window.ac.templates[id]=obj; renderAttClose();
+  // 요일을 비운 경우도 반영되도록 그 기본표 전체를 바꿔 씀
+  try{
+    if(window.ac.exists) await updateDoc(acRef(), {['templates.'+id]: acEncTemplate(obj)});
+    else await acSave({templates:{[id]:acEncTemplate(obj)}});
+  }catch(e){ console.error(e); toast('저장 실패 — 인터넷 연결을 확인해 주세요', true); }
+  acLoadTmpl(id); toast('기본표를 저장했어요');
+};
+window.acTmplDelete = function(){
+  const id=acModal.tmplId; if(!confirm('이 기본표를 삭제할까요?')) return;
+  delete window.ac.templates[id]; renderAttClose(); acSave({templates:{[id]:deleteField()}});
+  const ids=Object.keys(window.ac.templates); acLoadTmpl(ids[0]||('t'+Date.now())); toast('기본표를 삭제했어요');
+};
+// 동아리 정보 (보기 + 편집)
+function acRenderClubs(){
+  const a=window.ac, tab=acModal.clubTab;
+  let body=`<div class="ac-ttabs"><button class="${tab==='byclub'?'on':''}" onclick="acClubTab('byclub')">동아리별</button><button class="${tab==='bystu'?'on':''}" onclick="acClubTab('bystu')">학생별</button><button class="${tab==='edit'?'on':''}" onclick="acClubTab('edit')">✏️ 편집</button></div>`;
+  let foot='<div></div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">닫기</button></div>';
+  if(tab==='edit'){
+    const row=c=>{ c=c||{}; return `<div class="ac-crow"><div class="ac-edtop"><input class="form-input c-name" placeholder="동아리명" value="${esc(c.name||'')}"><button class="ac-x" onclick="this.closest('.ac-crow').remove()">✕</button></div>
+      <label class="form-label">담당 교사 (쉼표 구분 · 공동지도면 여러 명)</label><input class="form-input c-teach" placeholder="예: 김현주, 송영희" value="${esc((c.teachers||[]).join(', '))}">
+      <label class="form-label">배정 학생 (학번 이름 · 쉼표 또는 줄바꿈)</label><textarea class="form-input c-stu" placeholder="예: 20301 홍길동, 20302 김철수">${esc((c.students||[]).join(', '))}</textarea></div>`; };
+    window.__acClubRow=row;
+    body+=acDesc('여기 등록한 <b>담당 교사</b>가 창체 [동아리] 출결 명단으로 자동 사용돼요. 담당이 여러 명이면 한 칸(팀)으로 묶여요.')+`<div id="acClubRows">${(a.clubs.length?a.clubs:[null]).map(row).join('')}</div><button class="ac-addrow" onclick="document.getElementById('acClubRows').insertAdjacentHTML('beforeend',__acClubRow(null))">+ 동아리 추가</button>`;
+    foot='<div></div><div class="modal-actions-right"><button class="btn btn-ghost" onclick="acClose()">닫기</button><button class="btn btn-primary" onclick="acClubsSave()">저장</button></div>';
+  } else if(!a.clubs.length) body+='<div class="ac-empty" style="padding:24px">등록된 동아리가 없어요. ✏️ 편집에서 추가하세요.</div>';
+  else if(tab==='byclub'){
+    body+=a.clubs.map(c=>`<div class="ac-citem"><b>${esc(c.name||'(이름 없음)')}</b>${c.teachers&&c.teachers.length?`<div class="ac-cteach">${esc(c.teachers.join(' · '))}</div>`:''}${c.students&&c.students.length?`<div class="ac-cstu">${esc(c.students.join(', '))}</div>`:''}</div>`).join('');
+  } else {
+    const rows=[];
+    for(const c of a.clubs) for(const s of (c.students||[])){ const ts=(c.teachers||[]).filter(Boolean); rows.push({s, num:(String(s).match(/\d+/)||[''])[0], club:c.name||'', teach:ts.length>1?'('+ts.join('·')+')':(ts[0]||'')}); }
+    rows.sort((x,y)=>{ const p=parseInt(x.num,10), q=parseInt(y.num,10); if(!isNaN(p)&&!isNaN(q)&&p!==q) return p-q; return String(x.s).localeCompare(String(y.s),'ko'); });
+    body+=rows.length?rows.map(r=>`<div class="ac-srow"><span>${esc(r.s)}</span><span class="ac-cteach">${esc(r.club)}${r.teach?' · '+esc(r.teach):''}</span></div>`).join(''):'<div class="ac-empty" style="padding:24px">배정 학생이 입력된 동아리가 없어요.</div>';
+  }
+  acShow('동아리 정보', body, foot, tab==='edit');
+}
+window.acClubTab = function(t){ acModal.clubTab=t; acRenderClubs(); };
+window.acClubsSave = function(){
+  const list=[];
+  for(const r of document.querySelectorAll('#acClubRows .ac-crow')){
+    const name=r.querySelector('.c-name').value.trim();
+    const teachers=r.querySelector('.c-teach').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+    const students=r.querySelector('.c-stu').value.split(/[,，\n]/).map(s=>s.trim()).filter(Boolean);
+    if(!name&&!teachers.length&&!students.length) continue;
+    list.push({name,teachers,students});
+  }
+  window.ac.clubs=list; renderAttClose(); acSave({clubs:list});
+  acModal.clubTab='byclub'; acRenderClubs(); toast('동아리 정보를 저장했어요');
+};
+// 명단
+window.acRosterStat = function(){
+  const s=acParseStudents(document.getElementById('acRosterStu').value), b=acParseBlocks(document.getElementById('acRosterBlk').value);
+  const nb=Object.values(b).reduce((x,o)=>x+Object.keys(o).length,0);
+  document.getElementById('acRosterStat').textContent=`인식됨 — 학생 ${s.students.length}명 · 탐구 블록 ${Object.keys(b).length}개 · 과목 ${nb}개`;
+};
+window.acRosterSave = function(){
+  const a=window.ac; a.pasteStudents=document.getElementById('acRosterStu').value; a.pasteBlocks=document.getElementById('acRosterBlk').value; acSd=null;
+  acClose(); renderAttClose(); acSave({pasteStudents:a.pasteStudents, pasteBlocks:a.pasteBlocks}); toast('명단·과목을 저장했어요');
+};
+// 보강
+window.acSubRows = function(iso){
+  const wrap=document.getElementById('acSubRows'), a=window.ac;
+  const pers=(acBuildDay(iso)||[]).slice().sort((x,y)=>x.p-y.p);
+  let h='';
+  for(const per of pers) for(const u of per.units){
+    if(u.team) continue;   // 팀(동아리 공동)은 제외
+    const orig=u.orig||u.names[0], cur=a.subs[u.id]||'';
+    h+=`<div class="ac-subrow${cur?' on':''}" data-uid="${u.id}"><span class="ac-pp">${esc(String(per.pLabel||per.p))}교시</span><span>${esc(per.subj||'')} · ${esc(orig)}</span><span>→</span><input class="form-input" placeholder="보강 교사" value="${esc(cur)}" oninput="this.parentNode.classList.toggle('on',!!this.value.trim())"></div>`;
+  }
+  wrap.innerHTML=h||'<div class="ac-empty" style="padding:20px">이 날은 시간표가 없어요. 날짜를 바꿔 주세요.</div>';
+};
+window.acSubSave = function(){
+  const a=window.ac, payload={}; let n=0;
+  for(const r of document.querySelectorAll('#acSubRows .ac-subrow')){
+    const id=r.dataset.uid, v=r.querySelector('input').value.trim();
+    if(v!==(a.subs[id]||'')){ n++; if(v) a.subs[id]=v; else delete a.subs[id]; payload[id]=v||deleteField(); }
+  }
+  acClose(); renderAttClose(); if(n) acSave({subs:payload}); toast(n?'보강을 저장했어요':'바뀐 것이 없어요');
+};
+// 설정
+window.acDayRow = v=>`<div class="ac-vrow"><input type="date" class="form-input v-day" value="${esc(v||'')}"><span class="ac-desc" style="margin:0">그날 시간표대로</span><button class="ac-x" onclick="this.parentNode.remove()">✕</button></div>`;
+window.acSettingsSave = function(){
+  const v=document.getElementById('acMyName').value.trim(), nd=[];
+  for(const r of document.querySelectorAll('#acVacD .ac-vrow')){ const d=r.querySelector('.v-day').value; if(d&&!nd.includes(d)) nd.push(d); }
+  window.ac.myName=v; window.ac.schoolDays=nd; acClose(); renderAttClose(); acSave({myName:v, schoolDays:nd}); toast('저장했어요');
+};
+window.acResetChecked = function(){
+  if(!confirm('모든 완료 표시를 해제할까요? (동아리/자율 선택과 시간표는 그대로예요)')) return;
+  window.ac.checked={}; acClose(); renderAttClose();
+  // checked 칸 통째로 비우기
+  (window.ac.exists?updateDoc(acRef(),{checked:{}}):acSave({checked:{}})).catch(e=>toast('실패: '+e.message, true));
+  toast('완료 표시를 모두 지웠어요');
+};
+// 옛 앱 기록 가져오기 — 옛 Firestore 문서를 읽어 그대로 복사 (옛 기록은 건드리지 않음)
+function acSeedArray(src, name){
+  const m=src.match(new RegExp('const\\s+'+name+'\\s*=\\s*\\[([\\s\\S]*?)\\]\\.join'));
+  if(!m) return '';
+  return [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x=>{ try{ return JSON.parse('"'+x[1]+'"'); }catch{ return ''; } }).join('\n');
+}
+window.acImport = async function(){
+  if(window.__arch){ toast('🔒 지난 학년도 파일을 보는 중이라 고칠 수 없어요', true); return; }
+  const a=window.ac;
+  if(Object.keys(a.checked).length && !confirm(`지금 출결마감 기록(완료 ${Object.keys(a.checked).length}칸)을 옛 출결 확인 달력 기록으로 바꿀까요?`)) return;
+  toast('옛 출결 확인 달력에서 읽는 중...');
+  try{
+    const oapp=initializeApp(AC_OLD_CONFIG, 'attnc-import-'+Date.now());
+    const snap=await getDoc(doc(getFirestore(oapp),'attendance_boards',AC_OLD_BOARD));
+    if(!snap.exists()){ toast('옛 앱에서 기록을 찾지 못했어요', true); return; }
+    const d=snap.data(), out={};
+    AC_FIELDS.forEach(k=>{ if(d[k]!==undefined) out[k]=d[k]; });
+    out.myName=a.myName||'';
+    // 옛 앱은 명단을 코드 안에 넣어 두고 썼음 → 처음 한 번만 코드에서 읽어 옴
+    if(!out.pasteStudents || !out.myName){
+      try{
+        const src=await (await fetch(AC_OLD_SRC,{cache:'no-store'})).text();
+        if(!out.pasteStudents){ out.pasteStudents=acSeedArray(src,'SEED_STUDENT_TEXT'); out.pasteBlocks=out.pasteBlocks||acSeedArray(src,'SEED_BLOCK_TEXT'); }
+        if(!out.myName){ const mm=src.match(/const\s+MY_NAME\s*=\s*"([^"]+)"/); if(mm) out.myName=mm[1]; }
+      }catch(e){ console.warn('옛 앱 코드 읽기 실패',e); }
+    }
+    out.importedAt=new Date().toISOString();
+    await setDoc(acRef(), out);
+    acClose();
+    toast(`옛 기록을 가져왔어요 — 완료 ${Object.keys(out.checked||{}).length}칸, 날짜별 일정 ${Object.keys(out.schedule||{}).length}일${out.pasteStudents?'':' (명단은 📋 명단·과목에서 붙여 넣어 주세요)'}`, false, 6000);
+  }catch(e){ console.error(e); toast('가져오기 실패: '+(e.code||e.message), true); }
+};
+
+// ── 시간표 탭의 '학급 시간표' = 출결마감 요일 기본표 (같은 데이터를 두 곳에서 보고 고침) ──
+function acSemRange(y,s){
+  const r=window.semRanges[String(y)]||{};
+  if(s===1) return [r.s1start||`${y}-03-01`, r.s1end||`${y}-08-10`];
+  return [r.s2start||`${y}-08-11`, r.s2end||`${y+1}-02-28`];
+}
+// 그 학기 안에 시작하는 기본표 중 가장 늦은 것, 없으면 학기 첫날에 쓰이던 기본표
+function acTmplForSem(y,s){
+  const T=window.ac.templates, [st,en]=acSemRange(y,s); let best=null;
+  for(const id in T){ const f=T[id].from; if(f&&f>=st&&f<=en&&(!best||f>T[best].from)) best=id; }
+  if(best) return best;
+  for(const id in T){ const f=T[id].from; if(f&&f<=st&&(!best||f>T[best].from)) best=id; }
+  return best;
+}
+function acTtTable(id){
+  const t=window.ac.templates[id], days=t.days||{}, me=window.ac.myName;
+  let maxP=0; for(const w in days) for(const p of days[w]) maxP=Math.max(maxP,p.p);
+  if(!maxP) return '<div class="tt-cls-note">이 기본표에 교시가 아직 없어요. ✏️ 편집에서 넣어 주세요.</div>';
+  const unit=u=>Array.isArray(u)?'('+u.join('·')+')':u;
+  let h='<table class="tt-grid tt-cls"><thead><tr><th class="tt-corner"></th>'+AC_WD.map(w=>`<th>${w}</th>`).join('')+'</tr></thead><tbody>';
+  for(let p=1;p<=maxP;p++){
+    h+=`<tr><td class="tt-period">${p}</td>`;
+    for(let w=0;w<5;w++){
+      const per=(days[w]||[]).find(x=>x.p===p) || (days[w]||[]).find(x=>x.pLabel&&String(x.pLabel).split('·').map(Number).includes(p));
+      if(!per){ h+='<td class="c"></td>'; continue; }
+      const auto=!per.fixed&&!per.pick&&!(per.t&&per.t.length)&&/탐구\s*[ABCDK]/.test(per.subj||'');
+      const who=per.fixed==='self'?(me||'자율'):per.pick?(per.t&&per.t.length?per.t.map(unit).join(', '):'동아리·자율'):acPerTeachers(per,w).map(unit).join(', ')+(auto?' (명단에서)':'');
+      const mine=me&&(per.fixed==='self'||(per.t||[]).some(u=>Array.isArray(u)?u.includes(me):u===me));
+      h+=`<td class="c${mine?' me':''}"><b>${esc(per.subj||'')}</b><small>${esc(who)}</small></td>`;
+    }
+    h+='</tr>';
+  }
+  return h+'</tbody></table>';
+}
+window.ttClsMode = function(m){ localStorage.setItem('wf_ttCls',m); renderTtImage(); };
+window.ttClsEdit = function(){
+  const y=window.ttYear, s=window.ttSemester, id=acTmplForSem(y,s);
+  acOpen('tmpl');
+  if(id) acLoadTmpl(id);
+  else { const nid='t'+Date.now(); acLoadTmpl(nid); const f=document.getElementById('acTmplFrom'); if(f) f.value=acSemRange(y,s)[0]; const n=document.getElementById('acTmplName'); if(n) n.value=`${s}학기`; }
+};
+function ttClsArea(el){
+  const key=ttKey(window.ttYear, window.ttSemester);
+  const hasImg=!!(window.ttImages[key]&&window.ttImages[key].data);
+  const id=window.ac.ready?acTmplForSem(window.ttYear, window.ttSemester):null;
+  let mode=localStorage.getItem('wf_ttCls')||'table';
+  if(mode==='img' && !hasImg && id) mode='table';
+  const lab=document.getElementById('ttClsLabel');
+  if(mode==='img'){ if(lab) lab.textContent='· 사진'; return false; }
+  if(lab) lab.textContent='· 출결마감 기본표와 같은 표';
+  const t=id?window.ac.templates[id]:null;
+  el.innerHTML=(!window.ac.ready?'<div class="tt-cls-note">⏳ 불러오는 중...</div>'
+    : t?`<div class="tt-cls-note">${esc(t.name||'기본표')} · ${esc(t.from)}부터 · 여기서 고치면 출결마감에도 그대로 반영돼요</div>${acTtTable(id)}`
+    : '<div class="tt-cls-note" style="padding:18px 4px;text-align:center">이 학기의 학급 시간표(출결마감 기본표)가 없어요.<br>✏️ 편집을 눌러 요일별 과목·선생님을 넣어 주세요.</div>')
+    +`<div class="tt-cls-tools"><button class="btn btn-primary btn-sm" onclick="ttClsEdit()">✏️ 편집</button><button class="btn btn-ghost btn-sm" onclick="ttClsMode('img')">🖼️ ${hasImg?'사진 보기':'사진 넣기'}</button></div>`;
+  return true;
+}
+
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){
     if(document.getElementById('cropOverlay').classList.contains('open')){ cropDone(null); return; }
     if(window.editBlock||window.editMemo) return;   // 기록 편집 중이면 해당 칸에서 처리
-    closeModal(); closeLinksModal(); closeTtModal(); closeStatModal(); closeTtZoom(); closeMissingModal(); closeCkModal(); closeSemesterModal(); closeHolidayModal(); closeCatModal(); closeAttModal(); closeAttStatModal(); closeLsnModal(); closeExModal();
+    closeModal(); closeLinksModal(); closeTtModal(); closeStatModal(); closeTtZoom(); closeMissingModal(); closeCkModal(); closeSemesterModal(); closeHolidayModal(); closeCatModal(); closeAttModal(); acClose(); closeAttStatModal(); closeLsnModal(); closeExModal();
   }
   if(e.key==='n'&&!e.target.matches('input,textarea,select')) openModal();
 });
