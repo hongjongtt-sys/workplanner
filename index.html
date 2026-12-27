@@ -446,6 +446,31 @@ body.home-mode .content{padding:0;overflow:visible}
 .goal-meta b{color:var(--text)}
 .goal-crumb{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto 10px;font-size:13px}
 .goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
+.goal-gseg{display:flex;justify-content:center;gap:0;margin:0 auto 12px;width:max-content;border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.goal-gseg button{background:none;border:0;color:var(--text-muted);font-size:12.5px;padding:5px 14px;cursor:pointer}
+.goal-gseg button.on{background:rgba(111,157,255,.22);color:var(--text);font-weight:700}
+.gx-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.gx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:980px;min-width:620px;margin:0 auto}
+.gx-blk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.03)}
+.gx-blk.mid{border-color:rgba(111,157,255,.55);background:rgba(111,157,255,.07)}
+.gx-blk.off{opacity:.45}
+.gx-c{aspect-ratio:1/1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3px;font-size:11px;line-height:1.25;
+  color:var(--text);background:rgba(255,255,255,.05);cursor:pointer;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden}
+.gx-c small{font-size:9.5px;color:var(--text-muted);margin-top:2px}
+.gx-c:hover{outline:1px solid rgba(111,157,255,.6)}
+.gx-c.gx-e{background:transparent;border:1px dashed rgba(255,255,255,.1)}
+.gx-c.done{background:rgba(72,217,164,.16);color:#a7f3d0}
+.gx-c.core{background:linear-gradient(150deg,rgba(111,157,255,.6),rgba(155,124,255,.45));font-weight:800;font-size:12.5px;color:#fff}
+.gx-c.sub{font-weight:700;background:rgba(111,157,255,.2)}
+.gx-ph{opacity:.45;font-weight:500}
+.gx-blk,.gx-c{min-width:0}
+@media (max-width:768px){
+  .gx-grid{min-width:0;gap:4px}
+  .gx-blk{gap:2px;padding:2px;border-radius:8px}
+  .gx-c{font-size:8.5px;line-height:1.15;padding:1px;border-radius:4px;letter-spacing:-.3px}
+  .gx-c small{font-size:7.5px;margin-top:0}
+  .gx-c.core{font-size:9.5px}
+}
 .goal-cell{aspect-ratio:1/1;border-radius:14px;padding:10px 8px;cursor:pointer;position:relative;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;
   background:rgba(255,255,255,.05);border:1px solid var(--border);transition:all .15s;
@@ -511,7 +536,28 @@ body.home-mode .content{padding:0;overflow:visible}
 .hb-d.sun{color:#ff8a80}.hb-d.sat{color:#82b1ff}.hb-d.today{color:#ff8a65;font-weight:700}
 .hb-c{flex:0 0 24px;height:24px;border-radius:6px;background:rgba(255,255,255,.07);cursor:pointer;transition:.15s}
 .hb-c:hover{background:rgba(255,138,101,.3)}
-.hb-c.on{background:#ff7a59;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.hb-c.on{background:var(--hc,#ff7a59);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.hb-c{border-radius:50%!important}
+.hb-name>span{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis}
+.hb-dot{flex:0 0 9px;height:9px;border-radius:50%;background:var(--hc,#ff7a59)}
+.hbc-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:768px){.hbc-wrap.hm{grid-template-columns:1fr 1fr}.hbc-wrap.hm .hbc{padding:8px 9px}.hbc-wrap.hm .hbc-tx b{font-size:12.5px}.hbc-wrap.hm .hbc-chk{flex-basis:22px;height:22px}}
+.hbc-wrap.daily{grid-template-columns:1fr;gap:6px;margin-bottom:4px}
+.hbc{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;cursor:pointer;border:1.5px solid var(--hc);
+  background:color-mix(in srgb,var(--hc) 12%,transparent);transition:.15s}
+.hbc.on{background:var(--hc);border-color:var(--hc)}
+.hbc.fut{opacity:.45;cursor:default}
+.hbc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hbc-tx b{font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbc-tx span{font-size:11px;color:var(--text-muted)}
+.hbc.on .hbc-tx b,.hbc.on .hbc-tx span{color:#fff}
+.hbc-chk{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--hc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:transparent}
+.hbc.on .hbc-chk{background:#fff;border-color:#fff;color:var(--hc)}
+.hbc-wrap.daily .hbc{padding:8px 10px}
+.hbc-wrap.daily .hbc-tx b{font-size:12.5px}
+.he-colors{display:flex;gap:8px;flex-wrap:wrap}
+.he-colors button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.he-colors button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .hb-c.today{outline:2px solid rgba(255,138,101,.7);outline-offset:-2px}
 .hb-c.fut{opacity:.3;cursor:default}.hb-c.fut:hover{background:rgba(255,255,255,.07)}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
@@ -7198,8 +7244,7 @@ function renderDailyHabit(){
   const rs=window.routines||[];
   if(!rs.length){ el.innerHTML=`<div class="dh-empty" onclick="addRoutine()">+ 습관 추가</div>`; return; }
   const n=rs.filter(r=>window.routineChecks[routineKey(r.id,ds)]).length;
-  el.innerHTML=rs.map(r=>{ const on=!!window.routineChecks[routineKey(r.id,ds)];
-    return `<div class="dhb-row ${on?'on':''} ${fut?'fut':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}><span class="dhb-chk">${on?'✓':''}</span><span class="dhb-tx">${esc(r.name)}</span></div>`; }).join('')
+  el.innerHTML=habitCardsHtml(ds,'daily')
     + `<div class="dhb-sum">${fut?'미래 날짜는 체크할 수 없어요':`${n}/${rs.length} 완료`}</div>`;
 }
 window.renderDailyAtt = function(){
@@ -8133,8 +8178,10 @@ window.renderGoal = function(){
     return;
   }
 
+  const gseg=`<div class="goal-gseg"><button class="${goalGridMode()==='nine'?'on':''}" onclick="setGoalGridMode('nine')">9칸</button><button class="${goalGridMode()==='all'?'on':''}" onclick="setGoalGridMode('all')">81칸 펼치기</button></div>`;
+  if(window.goalSub===null && goalGridMode()==='all'){ body.innerHTML = meta + gseg + goalAllHtml(b, subs); return; }
   if(window.goalSub===null){
-    body.innerHTML = meta + `<div class="goal-grid">` + GRID_POS.map(si=>{
+    body.innerHTML = meta + gseg + `<div class="goal-grid">` + GRID_POS.map(si=>{
       if(si===null) return `<div class="goal-cell center" onclick="editGoalText('core')">
           ${b.core?`<div class="gt">${esc(b.core)}</div>`:`<div class="gt" style="opacity:.6">핵심 목표</div><div class="gm">눌러서 입력</div>`}</div>`;
       const sub=subs[si];
@@ -8165,6 +8212,31 @@ window.renderGoal = function(){
     }).join('') + `</div>
     <p style="text-align:center;font-size:11px;color:var(--text-dim);margin-top:12px">세부목표를 눌러 할 일이나 루틴으로 보낼 수 있습니다</p>`;
 };
+// 81칸 펼치기: 가운데 덩어리 = 핵심 목표 + 큰 목표 8개, 둘레 덩어리 = 큰 목표(가운데) + 세부 8칸
+function goalGridMode(){ try{ return localStorage.getItem('wf_goalGrid')==='all'?'all':'nine'; }catch(e){ return 'nine'; } }
+window.setGoalGridMode = function(m){ try{ localStorage.setItem('wf_goalGrid', m); }catch(e){} window.goalSub=null; renderGoal(); };
+function goalAllHtml(b, subs){
+  const blk=(pos)=>{
+    const si=GRID_POS[pos];
+    if(si===null){   // 가운데 덩어리
+      return `<div class="gx-blk mid">`+GRID_POS.map(k=>{
+        if(k===null) return `<div class="gx-c core" onclick="editGoalText('core')">${b.core?esc(b.core):'<span class="gx-ph">핵심 목표</span>'}</div>`;
+        const t=subs[k].text; return `<div class="gx-c sub s${k}" onclick="editGoalText('sub',${k})">${t?esc(t):'<span class="gx-ph">＋</span>'}</div>`;
+      }).join('')+`</div>`;
+    }
+    const sub=subs[si], items=sub.items||emptyItems();
+    return `<div class="gx-blk ${sub.text?'':'off'}">`+GRID_POS.map(ii=>{
+      if(ii===null) return `<div class="gx-c sub s${si}" onclick="editGoalText('sub',${si})">${sub.text?esc(sub.text):'<span class="gx-ph">큰 목표</span>'}</div>`;
+      const it=items[ii];
+      if(!sub.text) return `<div class="gx-c gx-e"></div>`;
+      if(!it.text) return `<div class="gx-c gx-e" onclick="editGoalItem(${si},${ii})"><span class="gx-ph">＋</span></div>`;
+      const done=itemDone(it), cnt=isCount(it)?`<small>${+it.cnt||0}/${it.goal}${esc(it.unit||'')}</small>`:'';
+      return `<div class="gx-c ${done?'done':''}" onclick="editGoalItem(${si},${ii})">${esc(it.text)}${cnt}</div>`;
+    }).join('')+`</div>`;
+  };
+  return `<div class="gx-wrap"><div class="gx-grid">${[0,1,2,3,4,5,6,7,8].map(blk).join('')}</div></div>
+    <p style="text-align:center;font-size:11px;color:var(--text-dim);margin-top:12px">가운데에 핵심 목표와 큰 목표 8개, 둘레 덩어리 가운데에 같은 큰 목표가 나와요 · 칸을 누르면 바로 고쳐요</p>`;
+}
 function goalItemCell(b, it, si, ii){
   const done=itemDone(it);
   let tag='', m='';
@@ -8605,12 +8677,12 @@ function habitHtml(){
   let head='', rows='';
   for(let d=1;d<=last;d++){ const w=new Date(y,m-1,d).getDay(), ds=dk(y,m,d);
     head+=`<span class="hb-d ${w===0?'sun':w===6?'sat':''} ${ds===t?'today':''}">${d}<i>${WD[w]}</i></span>`; }
-  (window.routines||[]).forEach(r=>{
-    let cells='', n=0;
+  (window.routines||[]).forEach((r,i)=>{
+    let cells='', n=0; const c=habitColor(r,i);
     for(let d=1;d<=last;d++){ const ds=dk(y,m,d), on=!!window.routineChecks[routineKey(r.id,ds)], fut=ds>t;
       if(on) n++;
       cells+=`<span class="hb-c ${on?'on':''} ${fut?'fut':''} ${ds===t?'today':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}></span>`; }
-    rows+=`<div class="hb-row"><span class="hb-name" onclick="deleteRoutine('${r.id}')" title="눌러서 지우기">${esc(r.name)}<em>${n}일</em></span>${cells}</div>`;
+    rows+=`<div class="hb-row" style="--hc:${c}"><span class="hb-name" onclick="editHabit('${r.id}')" title="눌러서 이름·색 고치기"><span><i class="hb-dot"></i>${esc(r.name)}</span><em>${n}일</em></span>${cells}</div>`;
   });
   // 폰에선 오늘 칸이 보이게 옆으로 밀어 둠
   setTimeout(()=>document.querySelectorAll('.hb-scroll').forEach(sc=>{ const td=sc.querySelector('.hb-d.today');
@@ -8618,8 +8690,9 @@ function habitHtml(){
   return `<div class="habit-box">
     <div class="hb-top"><b>🔁 습관</b><span class="hb-nav"><button onclick="habitMonth(-1)">◀</button><span>${y}년 ${m}월</span><button onclick="habitMonth(1)">▶</button></span>
       <button class="btn btn-sm" onclick="addRoutine()">+ 습관 추가</button></div>
+    ${rows&&ym===t.slice(0,7)?habitCardsHtml(t,'hm'):''}
     ${rows?`<div class="hb-scroll"><div class="hb-grid"><div class="hb-row hb-head"><span class="hb-name"></span>${head}</div>${rows}</div></div>
-      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 일간에서 체크해도 여기 같이 칠해져요 · 이름을 누르면 지우기</div>`
+      <div class="hb-note">칸을 누르면 그날 한 걸로 체크돼요 · 일간에서 체크해도 여기 같이 칠해져요 · 이름을 누르면 이름·색 고치기·지우기</div>`
       :`<div class="hb-note">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`}
   </div>`;
 }
@@ -8636,6 +8709,48 @@ window.toggleHabit = async function(id, ds){
     if(window.routineChecks[k]) await deleteDoc(doc(db,ROUTINE_CHK_COL,k));
     else await setDoc(doc(db,ROUTINE_CHK_COL,k), {routineId:id, date:ds});
   }catch(e){ toast('오류: '+e.message, true); }
+};
+const HB_COLORS=['#4f7cff','#ff6a3d','#1fa971','#8b5cf6','#f0a500','#ec4899','#0ea5c6'];
+function habitColor(r, i){ const c=r&&r.color; if(c&&/^#[0-9a-f]{6}$/i.test(c)) return c; const idx=Math.max(0,(window.routines||[]).findIndex(x=>x.id===(r&&r.id))); return HB_COLORS[(i??idx)%HB_COLORS.length]; }
+// 그 날까지 며칠째 이어 가는지 (그 날을 아직 안 했으면 전날까지)
+function habitStreakOn(id, ds){
+  const d=new Date(ds+'T00:00:00');
+  if(!window.routineChecks[routineKey(id, ds)]) d.setDate(d.getDate()-1);
+  let n=0;
+  for(let g=0; g<400; g++){
+    if(window.routineChecks[routineKey(id, dk(d.getFullYear(), d.getMonth()+1, d.getDate()))]) n++; else break;
+    d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+function habitCardsHtml(ds, cls){
+  const fut=ds>getTodayStr();
+  return `<div class="hbc-wrap ${cls||''}">`+(window.routines||[]).map((r,i)=>{
+    const on=!!window.routineChecks[routineKey(r.id,ds)], st=habitStreakOn(r.id, ds), c=habitColor(r,i);
+    const msg = fut ? '미래 날짜' : st ? `${st}일째 이어 가는 중` : '오늘 시작해 볼까요';
+    return `<div class="hbc ${on?'on':''} ${fut?'fut':''}" style="--hc:${c}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}>
+      <div class="hbc-tx"><b>${esc(r.name)}</b><span>${msg}</span></div><span class="hbc-chk">✓</span></div>`;
+  }).join('')+`</div>`;
+}
+window.editHabit = function(id){
+  const r=(window.routines||[]).find(x=>x.id===id); if(!r) return;
+  closeHabitEdit();
+  const cur=habitColor(r);
+  const ov=document.createElement('div'); ov.className='overlay open'; ov.id='habitEditOv';
+  ov.onclick=e=>{ if(e.target===ov) closeHabitEdit(); };
+  ov.innerHTML=`<div class="modal" style="width:360px"><div class="modal-head"><div class="modal-title">습관 고치기</div><button class="modal-close" onclick="closeHabitEdit()">✕</button></div>
+    <div class="form-group"><label class="form-label">이름</label><input class="form-input" id="heName" value="${esc(r.name||'')}"></div>
+    <div class="form-group"><label class="form-label">색</label><div class="he-colors">${HB_COLORS.map(c=>`<button type="button" class="${c===cur?'on':''}" style="background:${c}" data-c="${c}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}</div></div>
+    <div class="modal-actions"><div class="modal-actions-left"><button class="btn btn-danger btn-sm" onclick="closeHabitEdit();deleteRoutine('${r.id}')">지우기</button></div>
+      <div class="modal-actions-right"><button class="btn btn-ghost" onclick="closeHabitEdit()">닫기</button><button class="btn btn-primary" onclick="saveHabitEdit('${r.id}')">저장</button></div></div></div>`;
+  document.body.appendChild(ov);
+};
+window.closeHabitEdit = function(){ document.getElementById('habitEditOv')?.remove(); };
+window.saveHabitEdit = async function(id){
+  const name=document.getElementById('heName').value.trim(), c=document.querySelector('#habitEditOv .he-colors .on')?.dataset.c||'';
+  if(!name){ toast('이름을 입력하세요', true); return; }
+  closeHabitEdit();
+  try{ await updateDoc(doc(db,ROUTINE_COL,id), {name, color:c}); toast('저장했어요'); }catch(e){ toast('저장 실패: '+e.message, true); }
 };
 function routineStreak(id){
   let n=0; const d=new Date();
