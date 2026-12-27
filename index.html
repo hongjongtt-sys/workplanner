@@ -561,7 +561,11 @@ body.home-mode .content{padding:0;overflow:visible}
 .hb-c.today{outline:2px solid rgba(255,138,101,.7);outline-offset:-2px}
 .hb-c.fut{opacity:.3;cursor:default}.hb-c.fut:hover{background:rgba(255,255,255,.07)}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
-.hcard-habit{grid-column:1/-1;display:none!important}   /* 습관은 목표 탭 '🔁 습관'으로 옮김 */
+.hcard-habit{grid-column:1/-1}   /* 홈엔 오늘 카드만, 달 격자는 목표 탭 '🔁 습관' */
+.hh-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hh-top b{font-size:15px}
+.hh-top .btn-linklike{margin-left:auto;font-size:12px}
+.hcard-habit .hbc-wrap{margin-bottom:0}
 .hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
 .daily-row-att{display:grid;grid-template-columns:1fr 4fr;gap:12px;align-items:stretch;margin-bottom:12px}
 .daily-row-att>.daily-block{margin-bottom:0}
@@ -8766,7 +8770,10 @@ function routineStreak(id){
   return n;
 }
 function renderRoutine(){
-  const hh=document.getElementById('hHabit'); if(hh) hh.innerHTML=habitHtml();
+  const hh=document.getElementById('hHabit');
+  if(hh){ const t=getTodayStr(), rs=window.routines||[], n=rs.filter(r=>window.routineChecks[routineKey(r.id,t)]).length;
+    hh.innerHTML = `<div class="hh-top"><b>🔁 오늘 습관</b>${rs.length?`<span style="font-size:12px;color:var(--text-muted)">${n}/${rs.length}</span>`:''}<button class="btn-linklike" onclick="setGoalView('habit');switchTab('goal')">이번 달 보기 ›</button></div>`
+      + (rs.length ? habitCardsHtml(t,'hm') : `<div class="hb-note" style="cursor:pointer" onclick="addRoutine()">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`); }
   const el=document.getElementById('hRoutine'); if(!el) return;
   const today=getTodayStr();
   if(!window.routines.length){
