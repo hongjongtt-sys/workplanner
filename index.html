@@ -561,7 +561,7 @@ body.home-mode .content{padding:0;overflow:visible}
 .hb-c.today{outline:2px solid rgba(255,138,101,.7);outline-offset:-2px}
 .hb-c.fut{opacity:.3;cursor:default}.hb-c.fut:hover{background:rgba(255,255,255,.07)}
 @media(max-width:768px){.hb-name{flex-basis:92px;font-size:12px;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}.hb-name em{margin-left:0;font-size:10px}}
-.hcard-habit{grid-column:1/-1}
+.hcard-habit{grid-column:1/-1;display:none!important}   /* 습관은 목표 탭 '🔁 습관'으로 옮김 */
 .hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
 .daily-row-att{display:grid;grid-template-columns:1fr 4fr;gap:12px;align-items:stretch;margin-bottom:12px}
 .daily-row-att>.daily-block{margin-bottom:0}
@@ -2211,6 +2211,7 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
       <div class="page-header">
         <div class="page-title">목표</div>
         <div class="filters" style="margin:0">
+          <button class="filter-chip" id="goalViewHabit" onclick="setGoalView('habit')">🔁 습관</button>
           <button class="filter-chip active" id="goalViewList" onclick="setGoalView('list')">☰ 영역별</button>
           <button class="filter-chip" id="goalViewGrid" onclick="setGoalView('grid')">▦ 만다라트</button>
         </div>
@@ -8080,7 +8081,7 @@ function renderNextLesson(){
 }
 // ── 목표 (만다라트) ─────────────────────────────────────
 window.goalBoards=[]; window.goalBoardId=null; window.goalSub=null;
-window.goalView=(()=>{ try{ return localStorage.getItem('wf_goalView')==='grid'?'grid':'list'; }catch(e){ return 'list'; } })();
+window.goalView=(()=>{ try{ const v=localStorage.getItem('wf_goalView'); return v==='grid'||v==='habit'?v:'list'; }catch(e){ return 'list'; } })();
 const GRID_POS=[0,1,2,3,null,4,5,6,7];            // 3×3 칸 → 큰목표(0~7) 번호, 가운데는 null
 const GOAL_KINDS=[['task','한 번 하는 일'],['routine','반복 (루틴)'],['memo','메모']];
 function emptyItems(){ return Array.from({length:8},()=>({text:'',kind:'memo',done:false,taskId:'',routineId:''})); }
@@ -8140,8 +8141,6 @@ async function patchBoard(b, patch){
 }
 window.setGoalView = function(v){
   window.goalView=v; try{ localStorage.setItem('wf_goalView', v); }catch(e){}
-  document.getElementById('goalViewGrid').classList.toggle('active', v==='grid');
-  document.getElementById('goalViewList').classList.toggle('active', v==='list');
   renderGoal();
 };
 window.pickGoalBoard = function(id){ window.goalBoardId=id; window.goalSub=null; renderGoal(); };
@@ -8153,6 +8152,10 @@ window.renderGoal = function(){
   if(!bEl) return;
   document.getElementById('goalViewGrid')?.classList.toggle('active', window.goalView==='grid');
   document.getElementById('goalViewList')?.classList.toggle('active', window.goalView==='list');
+  document.getElementById('goalViewHabit')?.classList.toggle('active', window.goalView==='habit');
+  // 습관: 목표 판과 상관없이 보임 (홈에서 옮겨 옴, 같은 routines·routineChecks)
+  document.getElementById('goalBoards').style.display = window.goalView==='habit' ? 'none' : '';
+  if(window.goalView==='habit'){ body.innerHTML=habitHtml(); return; }
   const b=curGoalBoard();
   bEl.innerHTML = window.goalBoards.map(x=>
       `<button class="goal-board-chip ${b&&x.id===b.id?'on':''}" onclick="pickGoalBoard('${x.id}')">${esc(x.title||'목표')}</button>`).join('')
