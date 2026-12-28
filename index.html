@@ -1512,7 +1512,7 @@ body.has-photo .today-label,body.has-photo .icon-btn{border-radius:999px;
 body.has-photo .hcard,body.has-photo .hgoal,body.has-photo .task-card,body.has-photo .daily-block,
 body.has-photo .panel,body.has-photo .tt-panel,body.has-photo .habit-card,body.has-photo .journal-wrap,
 body.has-photo .ck-scroll,body.has-photo .act-item,body.has-photo .stat-box,body.has-photo .goal-cell,
-body.has-photo .ga-card,body.has-photo .goal-help{
+body.has-photo .ga-card,body.has-photo .goal-help,body.has-photo .habit-box,body.has-photo .gx-blk{
   background:linear-gradient(160deg,rgba(255,255,255,var(--glass-hi,.14)),rgba(255,255,255,.04) 55%),rgba(16,20,28,var(--glass-a,.30));
   border:1px solid rgba(255,255,255,.17);
   backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass-blur,20px)) saturate(150%);
@@ -1530,6 +1530,12 @@ body.has-photo .sidebar{background:rgba(12,15,22,.30);border-left:1px solid rgba
   backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
 body.has-photo .page-title,body.has-photo .daily-date,body.has-photo .cal-month-label{text-shadow:0 2px 14px rgba(0,0,0,.6)}
 
+/* 습관·만다라트 81칸도 같은 투명도 */
+body.has-photo .hcard-habit .habit-box{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.has-photo .gx-blk.mid{background:linear-gradient(160deg,rgba(111,157,255,.26),rgba(255,255,255,.04) 55%),rgba(16,20,28,var(--glass-a,.30));border-color:rgba(111,157,255,.55)}
+body.has-photo .hb-name{background:rgba(16,20,28,calc(var(--glass-a,.30) + .35))}
+body.has-photo .hbc:not(.on){background:color-mix(in srgb,var(--hc) 16%,rgba(16,20,28,var(--glass-a,.30)));backdrop-filter:blur(var(--glass-blur,20px));-webkit-backdrop-filter:blur(var(--glass-blur,20px))}
+body.has-photo .goal-gseg{background:rgba(16,20,28,var(--glass-a,.30));backdrop-filter:blur(var(--glass-blur,20px));-webkit-backdrop-filter:blur(var(--glass-blur,20px))}
 /* 달력 — 판 전체를 한 장의 유리로 */
 body.has-photo .cal-grid{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.16);border-radius:18px;
   backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
