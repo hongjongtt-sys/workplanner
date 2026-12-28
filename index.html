@@ -567,6 +567,29 @@ body.home-mode .content{padding:0;overflow:visible}
 .hh-top .btn-linklike{margin-left:auto;font-size:12px}
 .hcard-habit .hbc-wrap{margin-bottom:0}
 .hcard-habit .habit-box{border:0;padding:0;background:none;margin:0}
+/* 주 n번 습관 · 오늘 점수 */
+.hbc-dots{display:flex;gap:3px;margin-top:3px;align-items:center}
+.hbc-dots em{font-style:normal;font-size:10.5px;color:var(--text-muted);margin-left:5px;white-space:nowrap}
+.hbc.on .hbc-dots em{color:#fff}
+.hbc-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--hc);box-sizing:border-box}
+.hbc-dots i.f{background:var(--hc)}
+.hbc.on .hbc-dots i{border-color:#fff}.hbc.on .hbc-dots i.f{background:#fff}
+.hbc.full:not(.on){border-style:dashed}
+.hb-wk{font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;background:color-mix(in srgb,var(--hc) 25%,transparent);color:var(--text);margin-left:2px}
+.hh-body{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center}
+.hh-score{position:relative;width:120px;height:120px;margin:0 auto}
+.hh-score svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hh-score .tr{stroke:rgba(255,255,255,.12)}
+.hh-score .bar{stroke:#ff9f2e;transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.3,1)}
+.hh-score.done .bar{stroke:#48d9a4}
+.hh-score .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.hh-score .num b{font-size:34px;font-weight:800;color:var(--text)}
+.hh-score .num span{font-size:10.5px;color:var(--text-muted);margin-top:4px;white-space:nowrap}
+@media (max-width:768px){.hh-body{grid-template-columns:1fr;gap:10px}.hh-score{width:96px;height:96px}.hh-score .num b{font-size:28px}.hh-score .num span{font-size:9.5px}}
+.he-freq{display:flex;gap:6px;flex-wrap:wrap}
+.he-freq button{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:12.5px;cursor:pointer}
+.he-freq button.on{background:var(--accent,#4f7cff);border-color:transparent;color:#fff}
+.dhb-sum b{color:#ff9f2e}
 .daily-row-att{display:grid;grid-template-columns:1fr 4fr;gap:12px;align-items:stretch;margin-bottom:12px}
 .daily-row-att>.daily-block{margin-bottom:0}
 @media(max-width:768px){.daily-row-att{grid-template-columns:1fr}}
@@ -7256,7 +7279,7 @@ function renderDailyHabit(){
   if(!rs.length){ el.innerHTML=`<div class="dh-empty" onclick="addRoutine()">+ 습관 추가</div>`; return; }
   const n=rs.filter(r=>window.routineChecks[routineKey(r.id,ds)]).length;
   el.innerHTML=habitCardsHtml(ds,'daily')
-    + `<div class="dhb-sum">${fut?'미래 날짜는 체크할 수 없어요':`${n}/${rs.length} 완료`}</div>`;
+    + `<div class="dhb-sum">${fut?'미래 날짜는 체크할 수 없어요':`${n}/${rs.length} 완료 · <b>${habitScore(ds)}점</b>`}</div>`;
 }
 window.renderDailyAtt = function(){
   renderDailyHabit();
@@ -8695,7 +8718,7 @@ function habitHtml(){
     for(let d=1;d<=last;d++){ const ds=dk(y,m,d), on=!!window.routineChecks[routineKey(r.id,ds)], fut=ds>t;
       if(on) n++;
       cells+=`<span class="hb-c ${on?'on':''} ${fut?'fut':''} ${ds===t?'today':''}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}></span>`; }
-    rows+=`<div class="hb-row" style="--hc:${c}"><span class="hb-name" onclick="editHabit('${r.id}')" title="눌러서 이름·색 고치기"><span><i class="hb-dot"></i>${esc(r.name)}</span><em>${n}일</em></span>${cells}</div>`;
+    rows+=`<div class="hb-row" style="--hc:${c}"><span class="hb-name" onclick="editHabit('${r.id}')" title="눌러서 이름·색 고치기"><span><i class="hb-dot"></i>${esc(r.name)}${habitPerWeek(r)?`<i class="hb-wk">주${habitPerWeek(r)}</i>`:''}</span><em>${n}일</em></span>${cells}</div>`;
   });
   // 폰에선 오늘 칸이 보이게 옆으로 밀어 둠
   setTimeout(()=>document.querySelectorAll('.hb-scroll').forEach(sc=>{ const td=sc.querySelector('.hb-d.today');
@@ -8736,13 +8759,48 @@ function habitStreakOn(id, ds){
   }
   return n;
 }
+// 주 n번 습관: perWeek 1~6 (없으면 매일)
+function habitPerWeek(r){ const n=+(r&&r.perWeek); return n>=1&&n<=6 ? n : 0; }
+function habitWeekStart(ds){ const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }  // 월요일
+function habitWeekCount(id, ds, skipDs){
+  const d=habitWeekStart(ds); let n=0;
+  for(let i=0;i<7;i++){ const k=dk(d.getFullYear(),d.getMonth()+1,d.getDate()); if(k>ds) break;
+    if(k!==skipDs && window.routineChecks[routineKey(id,k)]) n++; d.setDate(d.getDate()+1); }
+  return n;
+}
+// 그 주 전까지 몇 주 연속 다 채웠는지
+function habitWeekStreak(id, ds, g){
+  const d=habitWeekStart(ds); let n=0;
+  for(let w=0; w<60; w++){ d.setDate(d.getDate()-1); const e=dk(d.getFullYear(),d.getMonth()+1,d.getDate());
+    if(habitWeekCount(id,e)>=g) n++; else break; d.setDate(d.getDate()-6); }
+  return n;
+}
+// 오늘 점수: 매일 습관은 오늘 했으면, 주 n번 습관은 오늘 했거나 이번 주를 이미 채웠으면 '한 것'
+function habitScore(ds){
+  const rs=window.routines||[]; if(!rs.length) return null;
+  let done=0;
+  rs.forEach(r=>{ const g=habitPerWeek(r), on=!!window.routineChecks[routineKey(r.id,ds)];
+    if(on || (g && habitWeekCount(r.id,ds)>=g)) done++; });
+  return Math.round(done/rs.length*100);
+}
+function habitScoreHtml(ds){
+  const sc=habitScore(ds); if(sc===null) return '';
+  const C=2*Math.PI*52, off=C*(1-sc/100);
+  return `<div class="hh-score ${sc>=100?'done':''}"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52" fill="none" stroke-width="10"/>
+    <circle class="bar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+    <div class="num"><b>${sc}</b><span>${sc>=100?'오늘 다 했어요 🎉':'다 하면 100점'}</span></div></div>`;
+}
 function habitCardsHtml(ds, cls){
   const fut=ds>getTodayStr();
   return `<div class="hbc-wrap ${cls||''}">`+(window.routines||[]).map((r,i)=>{
-    const on=!!window.routineChecks[routineKey(r.id,ds)], st=habitStreakOn(r.id, ds), c=habitColor(r,i);
-    const msg = fut ? '미래 날짜' : st ? `${st}일째 이어 가는 중` : '오늘 시작해 볼까요';
-    return `<div class="hbc ${on?'on':''} ${fut?'fut':''}" style="--hc:${c}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}>
-      <div class="hbc-tx"><b>${esc(r.name)}</b><span>${msg}</span></div><span class="hbc-chk">✓</span></div>`;
+    const on=!!window.routineChecks[routineKey(r.id,ds)], c=habitColor(r,i), g=habitPerWeek(r);
+    let msg, dots='', full=false;
+    if(g){ const wc=habitWeekCount(r.id, ds); full=wc>=g; const ws=habitWeekStreak(r.id, ds, g);
+      msg = fut ? '미래 날짜' : full ? (ws?`${ws+1}주 연속 다 채움 🎉`:'이번 주 다 채움 🎉') : `이번 주 ${wc}/${g}번`;
+      dots = `<div class="hbc-dots">${Array.from({length:g},(_,k)=>`<i class="${k<wc?'f':''}"></i>`).join('')}${ws&&!full?`<em>${ws}주 연속 채움</em>`:''}</div>`; }
+    else { const st=habitStreakOn(r.id, ds); msg = fut ? '미래 날짜' : st ? `${st}일째 이어 가는 중` : '오늘 시작해 볼까요'; }
+    return `<div class="hbc ${on?'on':''} ${full?'full':''} ${fut?'fut':''}" style="--hc:${c}" ${fut?'':`onclick="toggleHabit('${r.id}','${ds}')"`}>
+      <div class="hbc-tx"><b>${esc(r.name)}</b><span>${msg}</span>${dots}</div><span class="hbc-chk">✓</span></div>`;
   }).join('')+`</div>`;
 }
 window.editHabit = function(id){
@@ -8754,6 +8812,8 @@ window.editHabit = function(id){
   ov.innerHTML=`<div class="modal" style="width:360px"><div class="modal-head"><div class="modal-title">습관 고치기</div><button class="modal-close" onclick="closeHabitEdit()">✕</button></div>
     <div class="form-group"><label class="form-label">이름</label><input class="form-input" id="heName" value="${esc(r.name||'')}"></div>
     <div class="form-group"><label class="form-label">색</label><div class="he-colors">${HB_COLORS.map(c=>`<button type="button" class="${c===cur?'on':''}" style="background:${c}" data-c="${c}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')"></button>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">얼마나 자주</label><div class="he-freq">${[0,1,2,3,4,5,6].map(n=>`<button type="button" class="${n===habitPerWeek(r)?'on':''}" data-n="${n}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${n?`주 ${n}번`:'매일'}</button>`).join('')}</div>
+      <div style="font-size:11.5px;color:var(--text-dim);margin-top:6px">주 n번은 하루 빠져도 그 주 안에 채우면 돼요 (월~일)</div></div>
     <div class="modal-actions"><div class="modal-actions-left"><button class="btn btn-danger btn-sm" onclick="closeHabitEdit();deleteRoutine('${r.id}')">지우기</button></div>
       <div class="modal-actions-right"><button class="btn btn-ghost" onclick="closeHabitEdit()">닫기</button><button class="btn btn-primary" onclick="saveHabitEdit('${r.id}')">저장</button></div></div></div>`;
   document.body.appendChild(ov);
@@ -8761,9 +8821,10 @@ window.editHabit = function(id){
 window.closeHabitEdit = function(){ document.getElementById('habitEditOv')?.remove(); };
 window.saveHabitEdit = async function(id){
   const name=document.getElementById('heName').value.trim(), c=document.querySelector('#habitEditOv .he-colors .on')?.dataset.c||'';
+  const pw=+(document.querySelector('#habitEditOv .he-freq .on')?.dataset.n||0);
   if(!name){ toast('이름을 입력하세요', true); return; }
   closeHabitEdit();
-  try{ await updateDoc(doc(db,ROUTINE_COL,id), {name, color:c}); toast('저장했어요'); }catch(e){ toast('저장 실패: '+e.message, true); }
+  try{ await updateDoc(doc(db,ROUTINE_COL,id), {name, color:c, perWeek:pw}); toast('저장했어요'); }catch(e){ toast('저장 실패: '+e.message, true); }
 };
 function routineStreak(id){
   let n=0; const d=new Date();
@@ -8778,8 +8839,8 @@ function routineStreak(id){
 function renderRoutine(){
   const hh=document.getElementById('hHabit');
   if(hh){ const t=getTodayStr(), rs=window.routines||[], n=rs.filter(r=>window.routineChecks[routineKey(r.id,t)]).length;
-    hh.innerHTML = `<div class="hh-top"><b>🔁 오늘 습관</b>${rs.length?`<span style="font-size:12px;color:var(--text-muted)">${n}/${rs.length}</span>`:''}<button class="btn-linklike" onclick="setGoalView('habit');switchTab('goal')">이번 달 보기 ›</button></div>`
-      + (rs.length ? habitCardsHtml(t,'hm') : `<div class="hb-note" style="cursor:pointer" onclick="addRoutine()">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`); }
+    hh.innerHTML = `<div class="hh-top"><b>🔁 오늘 습관</b><button class="btn-linklike" onclick="setGoalView('habit');switchTab('goal')">이번 달 보기 ›</button></div>`
+      + (rs.length ? `<div class="hh-body">${habitScoreHtml(t)}${habitCardsHtml(t,'hm')}</div>` : `<div class="hb-note" style="cursor:pointer" onclick="addRoutine()">+ 습관 추가로 매일 할 일(예: 물 2리터, 30분 걷기)을 넣어 보세요</div>`); }
   const el=document.getElementById('hRoutine'); if(!el) return;
   const today=getTodayStr();
   if(!window.routines.length){
