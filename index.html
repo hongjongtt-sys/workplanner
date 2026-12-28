@@ -8825,9 +8825,19 @@ window.saveHabitEdit = async function(id){
   const name=document.getElementById('heName').value.trim(), c=document.querySelector('#habitEditOv .he-colors .on')?.dataset.c||'';
   const pw=+(document.querySelector('#habitEditOv .he-freq .on')?.dataset.n||0);
   if(!name){ toast('이름을 입력하세요', true); return; }
+  const same=(window.routines||[]).find(  // 같은 이름은 막음 (느린 와이파이에서 여러 번 눌러 생기던 중복)
+    x=>x.id!==id && (x.name||'').trim()===name);
+  if(same){ toast('이미 같은 이름의 습관이 있어요', true); return; }
   closeHabitEdit();
+  const rerender=()=>{ if(isActive('home')) renderHome(); if(isActive('goal')) renderGoal(); if(isActive('daily')) renderDailyHabit(); };
   try{
-    if(!id){ await addDoc(collection(db,ROUTINE_COL), {name, color:c, perWeek:pw, order:Date.now()}); toast('✅ 습관이 추가되었습니다'); return; }
+    if(!id){
+      // 서버 답을 기다리지 않고 바로 화면에 보이게 (서버 저장이 끝나면 실제 목록으로 바뀜)
+      const data={name, color:c, perWeek:pw, order:Date.now()}, ref=doc(collection(db,ROUTINE_COL));
+      if(!(window.routines||[]).some(x=>x.id===ref.id)){ window.routines=[...(window.routines||[]), {id:ref.id, ...data}]; rerender(); }
+      toast('✅ 습관이 추가되었습니다');
+      await setDoc(ref, data); return; }
+    const r=(window.routines||[]).find(x=>x.id===id); if(r){ Object.assign(r,{name, color:c, perWeek:pw}); rerender(); }
     await updateDoc(doc(db,ROUTINE_COL,id), {name, color:c, perWeek:pw}); toast('저장했어요'); }catch(e){ toast('저장 실패: '+e.message, true); }
 };
 function routineStreak(id){
