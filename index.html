@@ -1629,7 +1629,10 @@ body.has-photo .ac-wk div{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 /* 반 사진이 있으면: 빠른 추가를 맨 위 한 줄로, 반 사진은 시계 옆(빠른 추가 자리)에 */
 .home-grid.has-cls .hcard-clock{order:-1}
 .home-grid.has-cls .hcard-quick{order:-2;grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:0;padding-top:14px;padding-bottom:14px}
-.home-grid.has-cls .hcard-quick .hcard-head{margin:0}
+.home-grid.has-cls .hcard-quick .hcard-head{margin:0;flex:0 0 auto;gap:8px}
+.hq-set{font-size:13px;opacity:.7}.hq-set:hover{opacity:1}
+.hcard-quick .hlinks:empty::before{content:'⚙ 를 눌러 자주 쓰는 사이트를 등록하세요';font-size:12px;color:var(--hmute,#8a93a6)}
+.hcard-quick .hlinks:empty{display:flex!important}
 .home-grid.has-cls .hcard-quick .hquick{flex:0 0 auto;grid-template-columns:repeat(4,auto)}
 .home-grid.has-cls .hcard-quick .hq-btn{white-space:nowrap}
 .home-grid.has-cls .hcard-quick .hlinks{flex:1 1 260px;min-width:0}
@@ -2280,8 +2283,8 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
           </div>
 
           <div class="hcard hcard-quick" id="homeQuick">
-            <div class="hcard-head"><span>⚡ 빠른 추가</span></div>
-            <div class="hquick">
+            <div class="hcard-head"><span>🔗 바로가기</span><button class="btn-linklike hq-set" onclick="openLinksModal()" title="바로가기 관리">⚙</button></div>
+            <div class="hquick" style="display:none">
               <button class="hq-btn" onclick="openModal()"><span>✅</span>업무</button>
               <button class="hq-btn" onclick="quickEvent()"><span>📌</span>일정</button>
               <button class="hq-btn" onclick="goToday()"><span>📝</span>오늘 기록</button>
@@ -8006,6 +8009,7 @@ window.renderHome = function(){
     return `<span class="hlink hlink-folder${open?' open':''}" onclick="toggleLinkFold('h','${it.id}')">📁 ${esc(it.name)}<b>${it.kids.length}</b></span>`
       + (open?`<div class="hlink-sub">${it.kids.length?it.kids.map(l=>`<span class="hlink" onclick="openLink('${jsStr(l.url)}')">🔗 ${esc(l.name)}</span>`).join(''):'<span style="font-size:10.5px;color:var(--hmute)">빈 폴더</span>'}</div>`:'');
   }).join('');
+  // (빠른 추가는 2026-12-29 선생님 요청으로 숨김 — 이 자리는 바로가기만)
 
   // 목표 한 줄
   renderHomeGoal();
