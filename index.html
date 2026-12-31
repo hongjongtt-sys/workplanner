@@ -993,6 +993,25 @@ body.dark-ui .ca-table{--ca-s1:#151922;--ca-s2:#1c212b}
 .stu-quick{display:flex;gap:5px;flex-wrap:wrap;padding:10px 16px 0}
 .stu-chip{padding:4px 11px;font-size:11px;font-weight:600;border-radius:16px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);font-family:'Pretendard',sans-serif}
 .stu-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+/* 학생카드 기록 항목별 접기 */
+.stu-quick .sb-tools{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.sb-wrap{margin:10px 16px;display:flex;flex-direction:column;gap:6px;min-height:calc(100vh - 380px)}
+.sb{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.035)}
+.sb-head{display:flex;gap:8px;align-items:center;padding:9px 12px;cursor:pointer;font-size:13px;font-weight:700;user-select:none;color:var(--text)}
+.sb-head:hover{background:rgba(255,255,255,.05)}
+.sb-arrow{display:inline-block;width:12px;font-size:10px;color:var(--text-dim);transition:transform .15s}
+.sb:not(.closed) .sb-arrow{transform:rotate(90deg)}
+.sb-kind{color:#9ec0ff}
+.sb-date{font-weight:500;color:var(--text-muted);font-size:12px}
+.sb-peek{font-weight:400;color:var(--text-dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.sb:not(.closed) .sb-peek{display:none}
+.sb-ta{display:block;width:100%;border:none;outline:none;resize:none;overflow:hidden;padding:10px 14px;font-size:13.5px;line-height:1.8;font-family:'Pretendard',sans-serif;background:#fbfbf9;color:#1a1916;min-height:56px}
+.sb-ta::placeholder{color:#9a988f}
+.sb.closed .sb-ta{display:none}
+.sb-ta.pre{border-radius:12px;border:1px solid var(--border)}
+.sb-ta.pre.only{min-height:calc(100vh - 400px)}
+body.has-photo .sb{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15)}
+@media (max-width:900px){ .sb-wrap{min-height:260px} .sb-ta.pre.only{min-height:280px} }
 /* 기초자료조사(구글폼) */
 .sv-tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:6px;flex-shrink:0;border:1px solid var(--border);color:var(--text-dim)}
 .sv-tag.s{color:#7fd8ff;border-color:rgba(127,216,255,.45)}
@@ -5840,9 +5859,15 @@ function renderStudentDetail(){
       <button class="stu-chip" onclick="stuInsert('학부모 상담')">＋ 학부모</button>
       <button class="stu-chip" onclick="stuInsert('진로')">＋ 진로</button>
       <button class="stu-chip" onclick="stuInsert('생기부')">＋ 생기부</button>
+      <span class="sb-tools">${stuFoldMode()?`
+        <button class="stu-chip" onclick="stuFoldAll(true)">모두 펼치기</button>
+        <button class="stu-chip" onclick="stuFoldAll(false)">모두 접기</button>
+        <button class="stu-chip" onclick="setStuMode('plain')" title="제목 줄까지 한 칸에서 고칠 때">📄 전체 글</button>`
+        :`<button class="stu-chip" onclick="setStuMode('fold')">🗂 항목별로 접기</button>`}</span>
     </div>
-    <textarea class="stu-textarea" id="stuNote" oninput="stuInput()" onkeydown="stuKey(event)"
-      placeholder="이 학생에 대한 기록을 자유롭게 작성하세요.&#10;&#10;상단 버튼을 누르면 날짜와 함께 항목이 추가됩니다.">${esc(note)}</textarea>
+    ${stuFoldMode()?`<textarea id="stuNote" hidden>${esc(note)}</textarea><div class="sb-wrap" id="stuBlocks"></div>`
+    :`<textarea class="stu-textarea" id="stuNote" oninput="stuInput()" onkeydown="stuKey(event)"
+      placeholder="이 학생에 대한 기록을 자유롭게 작성하세요.&#10;&#10;상단 버튼을 누르면 날짜와 함께 항목이 추가됩니다.">${esc(note)}</textarea>`}
     <div class="stu-save-bar">
       <span class="blk-hint"><b>Ctrl+Enter</b> 로 저장</span>
       <span style="display:flex;gap:6px">
@@ -5850,7 +5875,71 @@ function renderStudentDetail(){
         <button class="btn btn-primary btn-sm" onclick="saveStudentNote()">저장</button>
       </span>
     </div>`;
+  if(stuFoldMode()) renderStuBlocks();
 }
+// ── 기록 항목별 접기: '[상담] 2027-03-10' 같은 제목 줄을 누르면 그 아래 내용이 접힘 ──
+// 저장되는 글(studentNotes.content)은 그대로 한 덩어리. 화면에서만 제목 줄 기준으로 나눠 보여 줌.
+const STU_HEAD=/^\s*\[([^\]\n]{1,30})\]\s*(\d{4}\s*[-.]\s*\d{1,2}\s*[-.]\s*\d{1,2}\.?.*)$/;
+function stuFoldMode(){ return localStorage.getItem('wf_stuMode')!=='plain'; }
+window.setStuMode = async function(m){
+  if(window.dirtyStudent) await flushStudent();
+  localStorage.setItem('wf_stuMode', m); renderStudentDetail();
+};
+function stuParse(text){
+  const pre=[], blocks=[]; let cur=null;
+  String(text||'').split('\n').forEach(l=>{ if(STU_HEAD.test(l)){ cur={head:l, body:[]}; blocks.push(cur); } else (cur?cur.body:pre).push(l); });
+  const seen={}; blocks.forEach(b=>{ seen[b.head]=(seen[b.head]||0)+1; b.key=b.head.trim()+'#'+seen[b.head]; });
+  // 다음 제목 앞의 빈 줄은 칸에 보이지 않게 떼어 두었다가 합칠 때 그대로 붙임 (저장 글은 한 글자도 안 바뀜)
+  const cut=a=>{ let n=0; if(!blocks.length&&a===pre) return 0; while(a.length>1&&!a[a.length-1].trim()&&a[a.length-1]===''){ a.pop(); n++; } return n; };
+  const preTail=cut(pre); blocks.forEach(b=>{ b.tail=cut(b.body); });
+  return {pre, blocks, preTail};
+}
+function stuFoldGet(sid){ try{ return (JSON.parse(localStorage.getItem('wf_stuFold')||'{}'))[sid]||{}; }catch(_){ return {}; } }
+function stuFoldSet(sid, st){ let all={}; try{ all=JSON.parse(localStorage.getItem('wf_stuFold')||'{}'); }catch(_){} all[sid]=st; localStorage.setItem('wf_stuFold', JSON.stringify(all)); }
+function stuAutoH(ta){ if(!ta||!ta.offsetParent) return; ta.style.height='auto'; ta.style.height=(ta.scrollHeight+2)+'px'; }
+window.renderStuBlocks = function(){
+  const box=document.getElementById('stuBlocks'), hid=document.getElementById('stuNote'); if(!box||!hid) return;
+  const sid=window.currentStudentId, P=stuParse(hid.value), {pre, blocks}=P, st=stuFoldGet(sid);
+  window.__stuParsed=P;   // 칸을 합칠 때는 그릴 때 나눈 모양(제목·빈 줄 수)을 그대로 씀
+  const isOpen=(b,i)=> st[b.key]!==undefined ? !!st[b.key] : i===blocks.length-1;   // 처음엔 맨 아래(최근) 것만 펼침
+  const preTxt=pre.join('\n');
+  let h='';
+  if(preTxt.trim()||!blocks.length)
+    h+=`<textarea class="sb-ta pre ${blocks.length?'':'only'}" data-i="-1" oninput="stuBlockInput(this)" onkeydown="stuKey(event)" placeholder="이 학생에 대한 기록을 자유롭게 작성하세요.&#10;&#10;위의 ＋상담 같은 버튼을 누르면 날짜 제목이 붙은 항목이 생기고, 제목을 누르면 접혀요.">${esc(preTxt)}</textarea>`;
+  blocks.forEach((b,i)=>{
+    const m=b.head.match(STU_HEAD), peek=(b.body.find(l=>l.trim())||'').trim();
+    h+=`<div class="sb ${isOpen(b,i)?'':'closed'}" data-key="${esc(b.key)}">
+      <div class="sb-head" onclick="stuFold(this)"><span class="sb-arrow">▶</span><span class="sb-kind">[${esc(m[1])}]</span><span class="sb-date">${esc(m[2].trim())}</span><span class="sb-peek">${esc(peek)}</span></div>
+      <textarea class="sb-ta" data-i="${i}" oninput="stuBlockInput(this)" onkeydown="stuKey(event)" placeholder="내용을 적으세요">${esc(b.body.join('\n'))}</textarea>
+    </div>`;
+  });
+  box.innerHTML=h;
+  box.querySelectorAll('textarea').forEach(stuAutoH);
+};
+// 화면의 칸들을 다시 한 덩어리 글로 합쳐 숨은 #stuNote에 넣음 (저장은 원래 함수 그대로)
+function stuBlocksJoin(){
+  const box=document.getElementById('stuBlocks'), hid=document.getElementById('stuNote'); if(!box||!hid) return;
+  const {pre, blocks, preTail}=window.__stuParsed||stuParse(hid.value);
+  const preEl=box.querySelector('textarea[data-i="-1"]');
+  const parts=[], blank=n=>{ for(let k=0;k<n;k++) parts.push(''); };
+  if(preEl){ parts.push(preEl.value); blank(preTail); }
+  else { parts.push(...pre); blank(preTail); }   // 맨 앞에 빈 줄만 있던 경우 그대로
+  blocks.forEach((b,i)=>{ const t=box.querySelector(`textarea[data-i="${i}"]`); const v=t?t.value:b.body.join('\n'); parts.push(b.head); if(b.body.length||v!=='') parts.push(v); blank(b.tail); });
+  hid.value=parts.join('\n');
+}
+window.stuBlockInput = function(ta){ stuAutoH(ta); stuBlocksJoin(); stuInput(); };
+window.stuFold = function(head){
+  const sb=head.closest('.sb'); if(!sb) return;
+  const open=sb.classList.toggle('closed')===false;
+  const sid=window.currentStudentId, st=stuFoldGet(sid); st[sb.dataset.key]=open?1:0; stuFoldSet(sid, st);
+  if(open){ const ta=sb.querySelector('textarea'); stuAutoH(ta); }
+};
+window.stuFoldAll = function(open){
+  const sid=window.currentStudentId, st={};
+  document.querySelectorAll('#stuBlocks .sb').forEach(sb=>{ sb.classList.toggle('closed',!open); st[sb.dataset.key]=open?1:0; });
+  stuFoldSet(sid, st);
+  document.querySelectorAll('#stuBlocks textarea').forEach(stuAutoH);
+};
 window.stuInput = function(){
   const st=document.getElementById('stuStatus');
   if(st) st.textContent='● 저장 안 됨';
@@ -5901,6 +5990,14 @@ window.stuInsert = function(kind){
   const header=`\n[${kind}] ${n.getFullYear()}-${pad2(n.getMonth()+1)}-${pad2(n.getDate())}\n`;
   const cur=ta.value;
   ta.value = (cur.trim()? cur.replace(/\s+$/,'')+'\n' : '') + header;
+  if(document.getElementById('stuBlocks')){
+    const {blocks}=stuParse(ta.value), last=blocks[blocks.length-1], sid=window.currentStudentId;
+    if(last){ const st=stuFoldGet(sid); st[last.key]=1; stuFoldSet(sid, st); }
+    stuInput(); renderStuBlocks();
+    const tas=document.querySelectorAll('#stuBlocks .sb-ta'), t=tas[tas.length-1];
+    if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); t.scrollIntoView({block:'center',behavior:'smooth'}); }
+    return;
+  }
   ta.focus();
   ta.setSelectionRange(ta.value.length, ta.value.length);
   stuInput();
