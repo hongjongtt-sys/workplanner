@@ -2429,10 +2429,23 @@ body.dark-ui .ac-dt{--ac-s1:#151922;--ac-s2:#1c212b}
           <button class="btn btn-ghost btn-sm" onclick="addStudents()">+ 학생 추가</button>
           <button class="btn btn-ghost btn-sm" onclick="toggleSurveyImport()">📋 기초조사 넣기</button>
           <button class="btn btn-ghost btn-sm" onclick="exportStudentNotes()">📥 엑셀로 받기</button>
-          <button class="btn btn-ghost btn-sm" onclick="printStudent()">🖨 인쇄</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleStuPrint()">🖨 인쇄·PDF</button>
         </div>
       </div>
       <div id="svImport" class="mr-import" style="display:none"></div>
+      <div id="stuPrint" class="mr-import" style="display:none">
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px">🖨 기록 인쇄 · PDF로 저장</div>
+        <div class="sv-who" id="spRange">
+          <button class="on" data-v="one" onclick="spPick(this)">이 학생만</button>
+          <button data-v="all" onclick="spPick(this)">반 전체 (한 명씩 쪽 나눔)</button>
+        </div>
+        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="spSurvey"> 기초조사(학생·학부모)도 넣기</label>
+        <div style="font-size:11px;color:var(--text-dim);margin:8px 0;line-height:1.6">인쇄 창에서 <b>대상(프린터)</b>을 <b>'PDF로 저장'</b>으로 바꾸면 PDF 파일로 받아져요. 행발 쓸 때 쓰시려면 <b>📥 엑셀로 받기</b>도 있어요(학생별 시트 + 항목별 시트).</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end">
+          <button class="btn btn-ghost btn-sm" onclick="toggleStuPrint()">닫기</button>
+          <button class="btn btn-primary btn-sm" onclick="printStudents()">🖨 인쇄 / PDF</button>
+        </div>
+      </div>
       <div class="stu-layout">
         <div class="panel stu-listwrap">
           <div class="panel-head"><span>명단</span><span id="stuCount" style="font-size:10px;font-weight:500;color:var(--text-muted)"></span></div>
@@ -5859,7 +5872,7 @@ function renderStudentDetail(){
       <button class="stu-chip" onclick="stuInsert('학부모 상담')">＋ 학부모</button>
       <button class="stu-chip" onclick="stuInsert('진로')">＋ 진로</button>
       <button class="stu-chip" onclick="stuInsert('생기부')">＋ 생기부</button>
-      <span class="sb-tools">${stuFoldMode()?`
+      <span class="sb-tools"><button class="stu-chip" onclick="copyStudentNote()" title="이 학생 기록 전체를 복사">📋 전체 복사</button>${stuFoldMode()?`
         <button class="stu-chip" onclick="stuFoldAll(true)">모두 펼치기</button>
         <button class="stu-chip" onclick="stuFoldAll(false)">모두 접기</button>
         <button class="stu-chip" onclick="setStuMode('plain')" title="제목 줄까지 한 칸에서 고칠 때">📄 전체 글</button>`
@@ -5939,6 +5952,13 @@ window.stuFoldAll = function(open){
   document.querySelectorAll('#stuBlocks .sb').forEach(sb=>{ sb.classList.toggle('closed',!open); st[sb.dataset.key]=open?1:0; });
   stuFoldSet(sid, st);
   document.querySelectorAll('#stuBlocks textarea').forEach(stuAutoH);
+};
+window.copyStudentNote = async function(){
+  const hid=document.getElementById('stuNote'); const s=window.students.find(x=>x.id===window.currentStudentId);
+  const t=(hid?hid.value:'').trim(); if(!t){ toast('복사할 기록이 없어요', true); return; }
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(`📋 ${s?s.name+' ':''}기록 전체를 복사했어요`);
 };
 window.stuInput = function(){
   const st=document.getElementById('stuStatus');
@@ -6038,17 +6058,43 @@ window.deleteStudent = async function(id){
     toast('🗑️ 삭제되었습니다');
   }catch(e){ toast('삭제 실패: '+e.message, true); }
 };
-window.printStudent = function(){
-  const s=window.students.find(x=>x.id===window.currentStudentId);
-  if(!s){ toast('학생을 선택하세요', true); return; }
-  const note=(window.studentNotes[s.id]&&window.studentNotes[s.id].content)||'';
+window.printStudent = function(){ toggleStuPrint(true); };
+window.toggleStuPrint = function(force){
+  const el=document.getElementById('stuPrint'); if(!el) return;
+  el.style.display=(force!==undefined?force:el.style.display==='none')?'block':'none';
+};
+window.spPick = function(b){ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
+// 기록 글을 '[종류] 날짜' 항목으로 나눔 (엑셀·인쇄 공용)
+function stuEntries(text){
+  const {pre, blocks}=stuParse(text||''); const out=[];
+  const p=pre.join('\n').trim(); if(p) out.push({kind:'메모', date:'', body:p});
+  blocks.forEach(b=>{ const m=b.head.match(STU_HEAD); out.push({kind:m[1].trim(), date:m[2].trim(), body:b.body.join('\n').trim()}); });
+  return out;
+}
+window.printStudents = async function(){
+  if(window.dirtyStudent) await flushStudent();
+  const all=document.querySelector('#spRange button.on')?.dataset.v==='all';
+  const withSv=document.getElementById('spSurvey')?.checked;
+  const list=all?window.students:window.students.filter(x=>x.id===window.currentStudentId);
+  if(!list.length){ toast(all?'학생 명단이 없습니다':'학생을 선택하세요', true); return; }
+  const sc=window.config.school||{}, cls=sc.grade&&sc.cls?`${sc.grade}학년 ${sc.cls}반 `:'';
+  const page=s=>{
+    const n=window.studentNotes[s.id]||{}, ents=stuEntries(n.content);
+    return `<section><h1>${esc(s.name||'')} <small>${s.number?esc(String(s.number))+'번':''}</small></h1>
+      ${ents.length?ents.map(e=>`<div class="ent"><div class="eh">${e.kind==='메모'?'메모':`[${esc(e.kind)}] ${esc(e.date)}`}</div><div class="eb">${esc(e.body)}</div></div>`).join(''):'<p class="none">기록 없음</p>'}
+      ${withSv?svPrintHtml(s.id):''}</section>`;
+  };
   const w=window.open('','_blank');
-  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(s.name)}</title>
-    <style>body{font-family:sans-serif;padding:36px;line-height:1.8}
-    h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}
-    pre{white-space:pre-wrap;font-family:sans-serif;font-size:14px}</style></head>
-    <body><h1>${esc(s.name)} ${s.number?esc(String(s.number))+'번':''}</h1><pre>${esc(note)}</pre>${svPrintHtml(s.id)}</body></html>`);
-  w.document.close(); w.print();
+  if(!w){ toast('새 창이 막혔어요. 팝업 허용 후 다시 눌러 주세요', true); return; }
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(all?`${cls}학생카드 기록_${fileDate()}`:`${list[0].name} 학생카드`)}</title>
+    <style>@page{size:A4;margin:16mm}
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.7;color:#111}
+    section{page-break-after:always}section:last-child{page-break-after:auto}
+    h1{font-size:19px;border-bottom:2px solid #333;padding-bottom:6px;margin:0 0 12px}h1 small{font-size:13px;color:#555;font-weight:500}
+    .ent{margin:0 0 12px;page-break-inside:avoid}.eh{font-size:13px;font-weight:700;color:#1d3f8a}
+    .eb{white-space:pre-wrap;font-size:13.5px;padding-left:2px}.none{color:#888}</style></head>
+    <body>${list.map(page).join('')}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
 };
 
 // ── 기초자료조사(구글폼) 넣기 ─────────────────────────
@@ -6302,6 +6348,20 @@ async function downloadXlsx(fileName, sheetName, rows, widths){
     if(widths) ws['!cols']=widths.map(w=>({wch:w}));
     const wb=X.utils.book_new();
     X.utils.book_append_sheet(wb, ws, sheetName);
+    X.writeFile(wb, fileName);
+    toast('📥 엑셀 파일을 받았습니다');
+  }catch(e){ toast(e.message||'엑셀 저장 실패', true); }
+}
+// 시트 여러 개: sheets=[{name, rows, widths}] — 긴 글 칸은 줄바꿈 보이게
+async function downloadXlsxBook(fileName, sheets){
+  try{
+    const X=await loadXlsx(), wb=X.utils.book_new();
+    sheets.forEach(sh=>{
+      const ws=X.utils.aoa_to_sheet(sh.rows);
+      if(sh.widths) ws['!cols']=sh.widths.map(w=>({wch:w}));
+      ws['!autofilter']={ref:ws['!ref']};
+      X.utils.book_append_sheet(wb, ws, sh.name);
+    });
     X.writeFile(wb, fileName);
     toast('📥 엑셀 파일을 받았습니다');
   }catch(e){ toast(e.message||'엑셀 저장 실패', true); }
@@ -6632,13 +6692,20 @@ window.exportStudentNotes = async function(){
   if(window.dirtyStudent) await flushStudent();
   if(!window.students.length){ toast('학생 명단이 없습니다', true); return; }
   const sc=window.config.school||{};
-  const rows=[['번호','이름','학생카드 기록','최종 수정일']];
+  const cut=t=>t.length>32000?t.slice(0,32000)+' …(엑셀 칸 한도로 잘림)':t;   // 엑셀 한 칸 최대 32,767자
+  const svTxt=(sid,k)=>{ const d=(window.stuSurvey[sid]||{})[k]; return d&&d.items?cut(d.items.map(it=>`${it.q}: ${it.a}`).join('\n')):''; };
+  const num=s=>s.number?Number(s.number)||String(s.number):'';
+  const rows=[['번호','이름','학생카드 기록','최종 수정일','항목 수','학생 기초조사','학부모 기초조사']];
+  const rows2=[['번호','이름','종류','날짜','내용']];
   window.students.forEach(s=>{
-    const n=window.studentNotes[s.id]||{};
-    rows.push([s.number?Number(s.number)||String(s.number):'', s.name||'', (n.content||'').trim(), n.updatedAt?String(n.updatedAt).slice(0,10):'']);
+    const n=window.studentNotes[s.id]||{}, ents=stuEntries(n.content);
+    rows.push([num(s), s.name||'', cut((n.content||'').trim()), n.updatedAt?String(n.updatedAt).slice(0,10):'', ents.filter(e=>e.kind!=='메모').length, svTxt(s.id,'student'), svTxt(s.id,'parent')]);
+    ents.forEach(e=>rows2.push([num(s), s.name||'', e.kind, e.date, cut(e.body)]));
   });
   const cls=sc.grade&&sc.cls?`${sc.grade}학년${sc.cls}반_`:'';
-  await downloadXlsx(`${cls}학생카드_${fileDate()}.xlsx`, '학생카드', rows, [6,10,90,12]);
+  await downloadXlsxBook(`${cls}학생카드_${fileDate()}.xlsx`, [
+    {name:'학생별', rows, widths:[6,10,90,12,8,50,50]},
+    {name:'항목별', rows:rows2, widths:[6,10,12,12,90]}]);
 };
 
 // ── CHECKLIST ────────────────────────────────────────
